@@ -20,6 +20,11 @@ const nextConfig: NextConfig = {
                 hostname: 's3-mjd-1.nodecloud.in',
                 pathname: '/csm/**',
             },
+            {
+                protocol: 'https',
+                hostname: 'cselibrary.nyc3.cdn.digitaloceanspaces.com',
+                pathname: '/media/**',
+            },
         ],
     },
 };

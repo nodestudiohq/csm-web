@@ -39,9 +39,9 @@ function createClient(endpoint: string) {
     return new S3Client({
         // Must match the region configured on the server (MinIO: us-east-1, Garage: "garage").
         region: env.S3_REGION ?? 'us-east-1',
-        endpoint,
+        endpoint: endpoint,
         // Self-hosted servers almost always use path-style URLs: https://host/bucket/key
-        forcePathStyle: Boolean(endpoint),
+        forcePathStyle: false,
         credentials: {
             accessKeyId: env.S3_ACCESS_KEY_ID,
             secretAccessKey: env.S3_SECRET_ACCESS_KEY,
