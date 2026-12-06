@@ -16,13 +16,13 @@ import { NewsletterWidget } from '@/components/newsletter-widget';
 import {
     getArticle,
     getAuthorArticleCounts,
-    getPublishedSlugs,
     getRecentArticles,
     getRelatedArticles,
     type ArticleSummary,
 } from './actions';
 import { GRID, coverFor, fmtDate, initials } from '@/lib/ui';
 import { env } from '@/env';
+import { connection } from 'next/server';
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -146,6 +146,14 @@ function cleanHtml(html: string) {
 
 async function ArticlePageContent({ params }: Props) {
     const { slug } = await params;
+
+    if (slug === BUILD_PLACEHOLDER_SLUG) {
+        notFound();
+    }
+
+    // Prevent database access during build-time prerendering.
+    await connection();
+
     const article = await getArticle(slug);
     if (!article) notFound();
 
