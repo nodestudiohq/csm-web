@@ -68,7 +68,7 @@ function ThreatStrip() {
                             href={l.href}
                             hrefLang={l.lang}
                             title={l.name}
-                            className={`rounded px-2 py-0.5 transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white ${
+                            className={`rounded px-2 py-0.5 transition-colors hover:text-white focus-visible:outline focus-visible:outline-white ${
                                 l.lang === 'en' ? 'bg-white/10 font-semibold text-white' : ''
                             }`}
                         >

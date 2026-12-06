@@ -26,14 +26,25 @@ import { env } from '@/env';
 
 type Props = { params: Promise<{ slug: string }> };
 
-export async function generateStaticParams() {
-    // With cacheComponents this must return at least one slug, so publish one post before building.
-    const slugs = await getPublishedSlugs();
-    return slugs.map((slug) => ({ slug }));
+// export async function generateStaticParams() {
+//     // With cacheComponents this must return at least one slug, so publish one post before building.
+//     const slugs = await getPublishedSlugs();
+//     return slugs.map((slug) => ({ slug }));
+// }
+
+const BUILD_PLACEHOLDER_SLUG = '__build_validation__';
+
+export function generateStaticParams() {
+    return [{ slug: BUILD_PLACEHOLDER_SLUG }];
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { slug } = await params;
+
+    if (slug === BUILD_PLACEHOLDER_SLUG) {
+        return {};
+    }
+
     const a = await getArticle(slug);
     if (!a) return {};
 
