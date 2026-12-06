@@ -312,11 +312,11 @@ export default async function HomePage() {
             <section aria-labelledby="lead-title" className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 sm:pt-10">
                 <div className="grid gap-6 lg:grid-cols-12">
                     <article
-                        className="group relative isolate flex min-h-[440px] overflow-hidden rounded-2xl text-white lg:col-span-8 lg:min-h-[520px]"
+                        className="group relative isolate flex min-h-110 overflow-hidden rounded-2xl text-white lg:col-span-12 lg:min-h-130"
                         style={{ background: COVER[lead.category.slug] }}
                     >
                         <div className="absolute inset-0 -z-10" style={GRID} />
-                        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#0B1626]/90 via-[#0B1626]/20 to-transparent" />
+                        <div className="absolute inset-0 -z-10 bg-linear-to-t from-[#0B1626]/90 via-[#0B1626]/20 to-transparent" />
                         <div className="mt-auto max-w-3xl p-6 sm:p-10">
                             <Badge className="mb-4 bg-[#D62839] text-white hover:bg-[#D62839]">
                                 {lead.category.name}
@@ -327,7 +327,7 @@ export default async function HomePage() {
                             >
                                 <Link
                                     href={`/${lead.slug}`}
-                                    className="after:absolute after:inset-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+                                    className="after:absolute after:inset-0 focus-visible:outline focus-visible:outline-offset-4 focus-visible:outline-white"
                                 >
                                     {lead.title}
                                 </Link>
@@ -341,7 +341,7 @@ export default async function HomePage() {
                         </div>
                     </article>
 
-                    <Card className="cm-surface cm-border cm-fg gap-0 rounded-2xl py-0 shadow-sm lg:col-span-4">
+                    {/* <Card className="cm-surface cm-border cm-fg gap-0 rounded-2xl py-0 shadow-sm lg:col-span-4">
                         <CardHeader className="flex flex-row items-center justify-between space-y-0 px-5 pb-3 pt-5">
                             <CardTitle className="text-lg font-extrabold [font-family:var(--font-display)]">
                                 Active advisories
@@ -373,7 +373,7 @@ export default async function HomePage() {
                                 ))}
                             </ul>
                         </CardContent>
-                    </Card>
+                    </Card> */}
                 </div>
             </section>
 
@@ -384,7 +384,7 @@ export default async function HomePage() {
                         id="latest-title"
                         className="text-2xl font-extrabold tracking-tight [font-family:var(--font-display)] md:text-3xl"
                     >
-                        Latest reporting
+                        Latest articles
                     </h2>
                     <Link
                         href="/latest"
@@ -425,7 +425,7 @@ export default async function HomePage() {
             <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-6">
                 <div className="grid gap-10 lg:grid-cols-[1fr_340px]">
                     <div>
-                        <SectionHeading title="More from the newsroom" />
+                        <SectionHeading title="Featured articles" />
                         <ul className="cm-border border-y">
                             {rest.slice(3).map((a) => (
                                 <li
@@ -512,7 +512,7 @@ export default async function HomePage() {
                     id="topics-title"
                     className="mb-6 text-2xl font-extrabold tracking-tight [font-family:var(--font-display)] md:text-3xl"
                 >
-                    Browse by topic
+                    Browse by category
                 </h2>
                 <ul className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
                     {topics.map((t) => (
@@ -538,7 +538,7 @@ export default async function HomePage() {
                     id="authors-title"
                     className="mb-6 text-2xl font-extrabold tracking-tight [font-family:var(--font-display)] md:text-3xl"
                 >
-                    The reporters
+                    The authors
                 </h2>
                 <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     {authors.map((a) => (

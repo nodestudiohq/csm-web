@@ -1,0 +1,374 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+// ─────────────────────────────── Enums ───────────────────────────────
+
+enum UserRole {
+  ADMIN
+  EDITOR
+  AUTHOR
+}
+
+enum AuditType {
+  LOGIN
+  LOGOUT
+  CREATE
+  UPDATE
+  DELETE
+  INFO
+}
+
+enum PostType {
+  POST
+  PAGE
+}
+
+enum PostStatus {
+  DRAFT
+  PUBLISHED
+  DELETED
+}
+
+enum PostAuthorRole {
+  AUTHOR
+  CO_AUTHOR
+  CONTRIBUTOR
+  EDITOR
+}
+
+enum CommentStatus {
+  PENDING
+  APPROVED
+  SPAM
+  TRASH
+}
+
+enum DeviceType {
+  DESKTOP
+  MOBILE
+  TABLET
+  UNKNOWN
+}
+
+// ─────────────────────────────── Users ───────────────────────────────
+
+model User {
+  id       Int      @id @default(autoincrement())
+  name     String   @db.VarChar(64)
+  slug     String   @unique @db.VarChar(64)
+  email    String?  @unique @db.VarChar(255)
+  password String?  @db.VarChar(255)
+  role     UserRole @default(AUTHOR)
+  photoId  Int?     @map("photo_id")
+  bio      String?  @db.Text
+
+  loginAttempt Int       @default(0) @map("login_attempt")
+  lockedUntil  DateTime? @map("locked_until") // temporary lock after too many failures
+  lastLogin    DateTime? @map("last_login")
+  hash         String?   @unique @db.VarChar(255)
+  hashExpiry   DateTime? @map("hash_expiry")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  photo       Media?       @relation(fields: [photoId], references: [id])
+  posts       Post[]
+  revisions   Revision[]
+  audits      Audit[]
+  postAuthors PostAuthor[]
+
+  @@map("users")
+}
+
+model Audit {
+  id      Int       @id @default(autoincrement())
+  type    AuditType @default(INFO)
+  message String    @db.Text
+  ip      String    @db.VarChar(64)
+
+  // Optional: failed logins have no known user
+  userId Int?  @map("user_id")
+  user   User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([userId])
+  @@index([type, createdAt])
+  @@index([ip, type, createdAt]) // per-IP login throttling
+  @@map("audits")
+}
+
+// ───────────────────────────── Taxonomy ──────────────────────────────
+
+model Category {
+  id          Int     @id @default(autoincrement())
+  slug        String  @unique @db.VarChar(64)
+  name        String  @db.VarChar(100)
+  description String? @db.VarChar(255)
+
+  // Nested categories, like WordPress
+  parentId Int?       @map("parent_id")
+  parent   Category?  @relation("CategoryTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children Category[] @relation("CategoryTree")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  postCategories PostCategory[]
+
+  @@index([parentId])
+  @@map("categories")
+}
+
+// ────────────────────────────── Content ──────────────────────────────
+
+// ─────────────────────────────────────────────────────────────
+// Post
+// ─────────────────────────────────────────────────────────────
+
+model Post {
+  id   Int      @id @default(autoincrement())
+  type PostType @default(POST)
+  slug String   @unique @db.VarChar(255)
+
+  // Content
+  title       String  @db.VarChar(255)
+  summary     String? @db.VarChar(500)
+  content     String  @db.LongText
+  readingTime Int?    @map("reading_time") @db.UnsignedSmallInt // cached on save
+
+  // Classification
+  categories PostCategory[] // one is flagged isPrimary (used for breadcrumbs / canonical URL)
+
+  // Ownership / audit. NOT authorship: who created the record.
+  // Public bylines come from `authors` below.
+  ownerId Int          @map("owner_id")
+  owner   User         @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+  authors PostAuthor[]
+
+  // Featured image (SetNull: deleting a media file must not delete/block the post)
+  imageId Int?   @map("image_id")
+  image   Media? @relation(fields: [imageId], references: [id], onDelete: SetNull)
+
+  // SEO
+  metaTitle       String? @map("meta_title") @db.VarChar(70)
+  metaDescription String? @map("meta_description") @db.VarChar(160)
+  noIndex         Boolean @default(false) @map("no_index")
+
+  // Publishing
+  status PostStatus @default(DRAFT)
+
+  // Flags & counters
+  isFeatured    Boolean @default(false) @map("is_featured")
+  allowComments Boolean @default(true) @map("allow_comments")
+  viewCount     Int     @default(0) @map("view_count") @db.UnsignedInt
+
+  // Timestamps (+ soft delete)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Relations (child models should use onDelete: Cascade back to Post)
+  revisions Revision[]
+  comments  Comment[]
+  postViews PostView[]
+
+  // Public listings: "published, newest first" (+ soft-delete filter)
+  @@index([isFeatured, status, ownerId, imageId])
+  @@fulltext([title, content])
+  @@map("posts")
+}
+
+// ─────────────────────────────────────────────────────────────
+// Authors / co-authors (many-to-many with role + ordering)
+// ─────────────────────────────────────────────────────────────
+
+model PostAuthor {
+  postId Int  @map("post_id")
+  post   Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  userId Int  @map("user_id")
+  user   User @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  role      PostAuthorRole @default(CO_AUTHOR)
+  sortOrder Int            @default(0) @map("sort_order") @db.UnsignedSmallInt // byline order
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@id([postId, userId])
+  @@index([userId, role]) // "all posts by this author"
+  @@index([postId, sortOrder]) // ordered byline for a post
+  @@map("post_authors")
+}
+
+// ─────────────────────────────────────────────────────────────
+// Categories (many-to-many)
+// ─────────────────────────────────────────────────────────────
+
+model PostCategory {
+  postId Int  @map("post_id")
+  post   Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  // Restrict: a category that still has posts can't be deleted
+  categoryId Int      @map("category_id")
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@id([postId, categoryId])
+  @@index([categoryId, postId]) // "posts in this category"
+  @@index([postId]) // fast primary-category lookup
+  @@map("post_categories")
+}
+
+model Revision {
+  id Int @id @default(autoincrement())
+
+  postId Int  @map("post_id")
+  post   Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  // Who saved this revision
+  userId Int?  @map("user_id")
+  user   User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  // Snapshot of the post at that moment
+  title     String @db.VarChar(255)
+  content   String @db.LongText
+  highlight String @db.Text
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([postId, createdAt])
+  @@index([userId])
+  @@map("revisions")
+}
+
+model Comment {
+  id Int @id @default(autoincrement())
+
+  postId Int  @map("post_id")
+  post   Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  // Threaded replies
+  parentId Int?      @map("parent_id")
+  parent   Comment?  @relation("CommentThread", fields: [parentId], references: [id], onDelete: Cascade)
+  replies  Comment[] @relation("CommentThread")
+
+  // Guest commenters (no account required)
+  authorName  String  @map("author_name") @db.VarChar(64)
+  authorEmail String  @map("author_email") @db.VarChar(255)
+  authorUrl   String? @map("author_url") @db.VarChar(255)
+  ip          String  @db.VarChar(64)
+
+  content String        @db.Text
+  status  CommentStatus @default(PENDING)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([postId, status, createdAt])
+  @@index([parentId])
+  @@map("comments")
+}
+
+// ───────────────────────────── Media library ─────────────────────────
+
+model Media {
+  id Int @id @default(autoincrement())
+
+  fileName String  @map("file_name") @db.VarChar(255)
+  key      String  @unique @db.VarChar(512)
+  url      String  @db.VarChar(512) //Optimized master
+  thumbUrl String? @map("thumb_url") @db.VarChar(512)
+  mimeType String  @map("mime_type") @db.VarChar(100)
+  size     Int // bytes
+  width    Int?
+  height   Int?
+  alt      String? @db.VarChar(255)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  users     User[]
+  posts     Post[]
+
+  @@index([createdAt])
+  @@map("media")
+}
+
+// ───────────────────────────── Site settings ─────────────────────────
+
+// Key/value store: site_title, tagline, posts_per_page, etc.
+model Setting {
+  key       String   @id @db.VarChar(64)
+  value     String   @db.Text
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("settings")
+}
+
+// ───────────────────────────── Analytics ─────────────────────────────
+
+// Raw event log: one row per page view. Powers "last 24h / live" views and
+// any ad-hoc breakdown (device, browser, referrer, city...).
+// Prune rows older than ~90 days once they are rolled up into the daily tables.
+model PostView {
+  id BigInt @id @default(autoincrement())
+
+  // Set for blog posts; null for home, category, search and other pages
+  postId Int?  @map("post_id")
+  post   Post? @relation(fields: [postId], references: [id], onDelete: SetNull)
+
+  path String @db.VarChar(255) // e.g. /blog/my-post, /about (no query string)
+
+  // Privacy-friendly unique visitor id: sha256(ip + userAgent + daily salt).
+  // Never store the raw IP here.
+  visitorHash String @map("visitor_hash") @db.VarChar(64)
+
+  // Geo (resolve from IP at write time, e.g. MaxMind GeoLite2, then discard IP)
+  country String? @db.Char(2) // ISO 3166-1 alpha-2, e.g. "IN"
+  region  String? @db.VarChar(100)
+  city    String? @db.VarChar(100)
+
+  // Traffic source
+  referrer     String? @db.VarChar(512)
+  referrerHost String? @map("referrer_host") @db.VarChar(255) // e.g. google.com
+
+  // Client
+  device  DeviceType @default(UNKNOWN)
+  browser String?    @db.VarChar(64)
+  os      String?    @db.VarChar(64)
+  isBot   Boolean    @default(false) @map("is_bot")
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@index([postId, createdAt])
+  @@index([path, createdAt])
+  @@index([country, createdAt])
+  @@index([visitorHash, createdAt])
+  @@map("post_views")
+}
+
+model MenuItem {
+  id           Int     @id @default(autoincrement())
+  label        String  @db.VarChar(100)
+  href         String  @db.VarChar(512)
+  openInNewTab Boolean @default(false) @map("open_in_new_tab")
+  isVisible    Boolean @default(true) @map("is_visible")
+  sortOrder    Int     @default(0) @map("sort_order") @db.UnsignedSmallInt // order among siblings
+
+  // Deleting a menu also deletes its sub-menu items
+  parentId Int?       @map("parent_id")
+  parent   MenuItem?  @relation("MenuTree", fields: [parentId], references: [id], onDelete: Cascade)
+  children MenuItem[] @relation("MenuTree")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([parentId, sortOrder])
+  @@map("menu_items")
+}

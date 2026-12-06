@@ -13,6 +13,15 @@ const nextConfig: NextConfig = {
             },
         },
     },
+    images: {
+        remotePatterns: [
+            {
+                protocol: 'https',
+                hostname: 's3-mjd-1.nodecloud.in',
+                pathname: '/csm/**',
+            },
+        ],
+    },
 };
 
 export default nextConfig;
