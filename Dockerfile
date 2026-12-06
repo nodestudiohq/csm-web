@@ -13,6 +13,8 @@ FROM deps AS builder
 ENV NEXT_TELEMETRY_DISABLED=1
 
 COPY . .
+# Generate Prisma Client
+RUN npx prisma generate
 RUN mkdir -p public && npm run build
 
 # Production runtime
