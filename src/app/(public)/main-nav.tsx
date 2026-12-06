@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { ChevronDown } from 'lucide-react';
 
 import { getNavMenu, type NavLink } from '@/lib/menus/get-menu';
+import { connection } from 'next/server';
 
 const triggerClass =
     'cm-fg-2 cm-hover-surface-2 cm-hover-fg cm-focus inline-flex items-center gap-1 rounded-md px-3 py-2 text-sm font-medium transition-colors';
@@ -26,6 +27,7 @@ function NavAnchor({ link, className, children }: { link: NavLink; className: st
 }
 
 export async function MainNav() {
+    await connection();
     const menu = await getNavMenu();
     if (menu.length === 0) return null;
 
