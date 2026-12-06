@@ -12,7 +12,7 @@
 import { env } from '@/env';
 import {
     CopyObjectCommand,
-    DeleteObjectCommand,
+    DeleteObjectsCommand,
     GetObjectCommand,
     HeadObjectCommand,
     ListObjectsV2Command,
@@ -177,7 +177,26 @@ export async function getObjectBuffer(key: string) {
 
 /** Deletes a single object. Succeeds silently if the key does not exist. */
 export async function deleteObject(key: string) {
-    await s3Client.send(new DeleteObjectCommand({ Bucket: env.S3_BUCKET, Key: key }));
+    const result = await s3Client.send(
+        new ListObjectsV2Command({
+            Bucket: env.S3_BUCKET,
+            Prefix: `${key.replace(/\/+$/, '')}/`,
+        })
+    );
+
+    const objects = result.Contents ?? [];
+
+    if (objects.length === 0) return;
+
+    await s3Client.send(
+        new DeleteObjectsCommand({
+            Bucket: env.S3_BUCKET,
+            Delete: {
+                Objects: objects.filter((obj) => obj.Key).map((obj) => ({ Key: obj.Key })),
+                Quiet: true,
+            },
+        })
+    );
 }
 
 /**
