@@ -147,6 +147,7 @@ export async function copyObject(from: string, to: string, contentType: string) 
             MetadataDirective: 'REPLACE', // discard client-supplied metadata
             ContentType: contentType,
             CacheControl: CACHE_CONTROL,
+            ACL: 'public-read',
         })
     );
 }
@@ -162,6 +163,7 @@ export async function putObject(key: string, body: Buffer, contentType: string) 
             Body: body,
             ContentType: contentType,
             CacheControl: CACHE_CONTROL,
+            ACL: 'public-read',
         })
     );
 }
