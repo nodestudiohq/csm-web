@@ -151,6 +151,7 @@ export async function createPost(_prev: FormState, formData: FormData): Promise<
                 status: d.status,
                 isFeatured: d.isFeatured,
                 allowComments: d.allowComments,
+                createdAt: d.createdAt,
                 categories: {
                     createMany: { data: d.categoryIds.map((categoryId) => ({ categoryId })) },
                 },
@@ -243,6 +244,7 @@ export async function updatePost(id: number, _prev: FormState, formData: FormDat
                 status: d.status,
                 isFeatured: d.isFeatured,
                 allowComments: d.allowComments,
+                createdAt: d.createdAt,
                 categories: {
                     deleteMany: {},
                     createMany: { data: d.categoryIds.map((categoryId) => ({ categoryId })) },
@@ -293,6 +295,7 @@ const autosaveSchema = z.object({
     noIndex: z.boolean(),
     isFeatured: z.boolean(),
     allowComments: z.boolean(),
+    createdAt: z.coerce.date().default(() => new Date()),
     imageId: z.number().int().nullable(),
     categoryIds: z.array(z.number().int()),
     authorIds: z.array(z.number().int()),
@@ -328,6 +331,7 @@ export async function autosavePost(id: number | null, input: AutosaveInput): Pro
         noIndex: d.noIndex,
         isFeatured: d.isFeatured,
         allowComments: d.allowComments,
+        createdAt: d.createdAt,
     };
 
     try {

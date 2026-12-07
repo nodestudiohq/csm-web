@@ -37,6 +37,7 @@ export async function getEditPostData(rawId: string) {
                 noIndex: true,
                 metaTitle: true,
                 metaDescription: true,
+                createdAt: true,
                 image: true,
                 categories: { select: { categoryId: true } },
                 authors: { select: { userId: true } },
@@ -70,6 +71,7 @@ export async function getEditPostData(rawId: string) {
         authorIds: post.authors.map((a) => a.userId),
         metaTitle: post.metaTitle ?? '',
         metaDescription: post.metaDescription ?? '',
+        createdAt: post.createdAt,
         image: post.image ? { ...post.image, createdAt: post.image.createdAt.toISOString() } : null,
     };
 

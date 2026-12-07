@@ -18,6 +18,7 @@ const articleArgs = {
         metaTitle: true,
         metaDescription: true,
         noIndex: true,
+        status: true,
         createdAt: true,
         updatedAt: true,
         image: { select: { url: true, alt: true, width: true, height: true } },
@@ -47,7 +48,7 @@ export async function getArticle(slug: string): Promise<Article | null> {
     cacheLife('minutes');
     cacheTag('articles', `article:${slug}`);
 
-    return prisma.post.findFirst({ where: { slug, ...published }, ...articleArgs });
+    return prisma.post.findFirst({ where: { slug }, ...articleArgs });
 }
 
 /* ───────────────────────── Lightweight cards ───────────────────────── */

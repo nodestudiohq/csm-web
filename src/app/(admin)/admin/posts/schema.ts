@@ -43,6 +43,7 @@ export const postSchema = z
 
         metaTitle: optionalText(70),
         metaDescription: optionalText(160),
+        createdAt: z.coerce.date().default(() => new Date()), // remove the default
     })
     .superRefine((d, ctx) => {
         if (d.type === 'POST' && d.categoryIds.length === 0) {

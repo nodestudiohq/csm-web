@@ -3,8 +3,8 @@
 import { useActionState, useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Plus } from 'lucide-react';
-
+import { ChevronDownIcon, Plus } from 'lucide-react';
+import { format } from 'date-fns';
 import { toast } from 'sonner';
 import { CategoryFormDialog } from '@/app/(admin)/admin/categories/category-form-dialog';
 import { UserFormDialog } from '@/app/(admin)/admin/users/user-form-dialog';
@@ -23,6 +23,8 @@ import { autosavePost, createPost, updatePost, type AutosaveInput } from './acti
 import { FeaturedImageField } from './featured-image-field';
 import { HtmlEditor } from './html-editor';
 import { Media } from '@/components/media/media-picker-dialog';
+import { Calendar } from '@/components/ui/calendar';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 
 type UserOption = { id: number; name: string };
 
@@ -40,6 +42,7 @@ type Values = {
     authorIds: number[]; // order = byline order, first is the primary author
     metaTitle: string;
     metaDescription: string;
+    createdAt: Date;
 };
 
 /** Shape of an existing post passed in by the edit page. Omit the prop to create a new post. */
@@ -82,6 +85,7 @@ function initialValues(post: PostFormInitial | undefined, currentUserId: number)
             authorIds: [currentUserId],
             metaTitle: '',
             metaDescription: '',
+            createdAt: new Date(),
         };
     }
 
@@ -99,6 +103,7 @@ function initialValues(post: PostFormInitial | undefined, currentUserId: number)
         authorIds: post.authorIds,
         metaTitle: post.metaTitle,
         metaDescription: post.metaDescription,
+        createdAt: post.createdAt,
     };
 }
 
@@ -315,11 +320,14 @@ export function PostForm({
     const isPost = v.type === 'POST';
     const statusItems = isEdit ? STATUS_ITEMS : CREATE_STATUS_ITEMS;
 
+    const [dateOpen, setDateOpen] = useState(false);
+
     return (
         <>
             <form action={formAction} className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
                 <input type="hidden" name="type" value={v.type} />
                 <input type="hidden" name="status" value={v.status} />
+                <input type="hidden" name="createdAt" value={v.createdAt.toISOString()} />
                 <input type="hidden" name="imageId" value={featured?.id ?? ''} />
                 <input type="hidden" name="isFeatured" value={String(v.isFeatured)} />
                 <input type="hidden" name="allowComments" value={String(v.allowComments)} />
@@ -483,6 +491,36 @@ export function PostForm({
                                     ))}
                                 </SelectContent>
                             </Select>
+                        </Field>
+
+                        <Field label="Date" error={err('createdAt')}>
+                            <Popover open={dateOpen} onOpenChange={setDateOpen}>
+                                <PopoverTrigger
+                                    render={
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            className="w-full justify-between text-left font-normal"
+                                        >
+                                            {/* {format(v.createdAt, 'dd/MM/yyyy')} */}
+                                            {v.createdAt.toISOString().split('T')[0]}
+                                            <ChevronDownIcon data-icon="inline-end" />
+                                        </Button>
+                                    }
+                                />
+                                <PopoverContent className="w-auto p-0" align="start">
+                                    <Calendar
+                                        mode="single"
+                                        selected={v.createdAt}
+                                        defaultMonth={v.createdAt}
+                                        onSelect={(date) => {
+                                            if (!date) return;
+                                            set('createdAt', date);
+                                            setDateOpen(false);
+                                        }}
+                                    />
+                                </PopoverContent>
+                            </Popover>
                         </Field>
 
                         <div className="flex items-center justify-between">

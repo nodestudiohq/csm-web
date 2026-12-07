@@ -193,6 +193,8 @@ async function ArticlePageContent({ params }: Props) {
         articleSection: category?.name,
     };
 
+    const isDraft = article.status === 'DRAFT';
+
     return (
         <main>
             <script
@@ -200,7 +202,28 @@ async function ArticlePageContent({ params }: Props) {
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
             />
 
-            <div className="mx-auto max-w-7xl px-4 pt-8 sm:px-6">
+            <div className="relative mx-auto max-w-7xl px-4 pt-8 sm:px-6">
+                {isDraft && (
+                    <>
+                        {/* Banner */}
+                        <div
+                            role="status"
+                            className="mb-6 rounded-lg border border-amber-500/50 bg-amber-500/10 px-4 py-2 text-sm font-semibold text-amber-700 dark:text-amber-400"
+                        >
+                            Draft preview: this article is not published yet.
+                        </div>
+
+                        {/* Large diagonal watermark */}
+                        <div
+                            aria-hidden="true"
+                            className="pointer-events-none fixed inset-0 z-40 flex select-none items-center justify-center overflow-hidden"
+                        >
+                            <span className="-rotate-30 whitespace-nowrap text-[22vw] font-black uppercase leading-none tracking-widest text-[#D62839]/10 [font-family:var(--font-display)] md:text-[16vw]">
+                                Draft
+                            </span>
+                        </div>
+                    </>
+                )}
                 <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-12">
                     {/* ---------- Main column ---------- */}
                     <article>
