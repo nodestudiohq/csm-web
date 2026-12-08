@@ -515,7 +515,19 @@ export function PostForm({
                                         defaultMonth={v.createdAt}
                                         onSelect={(date) => {
                                             if (!date) return;
-                                            set('createdAt', date);
+                                            const now = new Date();
+                                            const utcDate = new Date(
+                                                Date.UTC(
+                                                    date.getFullYear(),
+                                                    date.getMonth(),
+                                                    date.getDate(),
+                                                    now.getHours(),
+                                                    now.getMinutes(),
+                                                    now.getSeconds(),
+                                                    now.getMilliseconds()
+                                                )
+                                            );
+                                            set('createdAt', utcDate);
                                             setDateOpen(false);
                                         }}
                                     />
