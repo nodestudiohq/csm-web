@@ -23,7 +23,7 @@ function flattenCategories<T extends { id: number; parentId: number | null }>(ro
 
 /** Categories (flattened, indented) and users needed by <PostForm />. Used by both new and edit pages. */
 export async function loadFormOptions() {
-    const [categories, users] = await Promise.all([
+    const [categories, tagRows, users] = await Promise.all([
         prisma.category.findMany({
             orderBy: { name: 'asc' },
             select: {
@@ -33,6 +33,15 @@ export async function loadFormOptions() {
                 description: true,
                 parentId: true,
                 _count: { select: { children: true } },
+            },
+        }),
+        prisma.tag.findMany({
+            orderBy: { name: 'asc' },
+            select: {
+                id: true,
+                slug: true,
+                name: true,
+                description: true,
             },
         }),
         prisma.user.findMany({
@@ -51,6 +60,7 @@ export async function loadFormOptions() {
                 childCount: _count.children,
             }))
         ),
+        tags: tagRows.map((tag) => ({ ...tag, postCount: 0 })),
         users,
     };
 }

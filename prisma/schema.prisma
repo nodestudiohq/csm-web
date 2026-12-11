@@ -126,6 +126,17 @@ model Category {
   @@map("categories")
 }
 
+model Tag {
+  id          Int     @id @default(autoincrement())
+  slug        String  @unique @db.VarChar(64)
+  name        String  @db.VarChar(100)
+  description String? @db.VarChar(255)
+
+  postTags PostTag[]
+
+  @@map("tags")
+}
+
 // ────────────────────────────── Content ──────────────────────────────
 
 // ─────────────────────────────────────────────────────────────
@@ -145,6 +156,7 @@ model Post {
 
   // Classification
   categories PostCategory[] // one is flagged isPrimary (used for breadcrumbs / canonical URL)
+  tags       PostTag[]
 
   // Ownership / audit. NOT authorship: who created the record.
   // Public bylines come from `authors` below.
@@ -224,6 +236,26 @@ model PostCategory {
   @@index([categoryId, postId]) // "posts in this category"
   @@index([postId]) // fast primary-category lookup
   @@map("post_categories")
+}
+
+// ─────────────────────────────────────────────────────────────
+// Tags (many-to-many)
+// ─────────────────────────────────────────────────────────────
+
+model PostTag {
+  postId Int  @map("post_id")
+  post   Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  // Restrict: a category that still has posts can't be deleted
+  tagId Int @map("tag_id")
+  tag   Tag @relation(fields: [tagId], references: [id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@id([postId, tagId])
+  @@index([tagId, postId]) // "posts in this category"
+  @@index([postId]) // fast primary-category lookup
+  @@map("post_tags")
 }
 
 model Revision {

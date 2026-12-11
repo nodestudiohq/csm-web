@@ -2,11 +2,11 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { ArticleRow } from '@/components/article-parts';
 import { Breadcrumbs } from '@/components/page-header';
 import { NewsletterBand } from '@/components/newsletter-band';
 import { SITE_URL, getArticlesByAuthor, getAuthor, getAuthors } from '@/lib/data';
 import { fmtViews, initials } from '@/lib/ui';
+import { ArticleRow } from '../../category/[slug]/article-row';
 
 // export const revalidate = 60;
 
@@ -111,9 +111,9 @@ export default async function AuthorPage({ params }: Props) {
                     Recent articles
                 </h2>
                 <ul className="cm-border max-w-4xl border-y">
-                    {articles.map((a) => (
-                        <ArticleRow key={a.slug} a={a} />
-                    ))}
+                    {/* {articles.map((a) => (
+                        // <ArticleRow key={a.slug} />
+                    ))} */}
                 </ul>
             </section>
 

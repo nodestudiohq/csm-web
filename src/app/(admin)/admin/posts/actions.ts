@@ -76,6 +76,7 @@ async function preparePost(formData: FormData) {
         ...Object.fromEntries(formData),
         categoryIds: formData.getAll('categoryIds'),
         authorIds: formData.getAll('authorIds'),
+        tagIds: formData.getAll('tagIds'),
     });
 
     if (!parsed.success) {
@@ -154,6 +155,9 @@ export async function createPost(_prev: FormState, formData: FormData): Promise<
                 createdAt: d.createdAt,
                 categories: {
                     createMany: { data: d.categoryIds.map((categoryId) => ({ categoryId })) },
+                },
+                tags: {
+                    createMany: { data: d.tagIds.map((tagId) => ({ tagId: tagId })) },
                 },
                 authors: {
                     createMany: { data: authorRows(authorIds) },
@@ -249,6 +253,10 @@ export async function updatePost(id: number, _prev: FormState, formData: FormDat
                     deleteMany: {},
                     createMany: { data: d.categoryIds.map((categoryId) => ({ categoryId })) },
                 },
+                tags: {
+                    deleteMany: {},
+                    createMany: { data: d.tagIds.map((tagId) => ({ tagId: tagId })) },
+                },
                 authors: {
                     deleteMany: {},
                     createMany: { data: authorRows(authorIds) },
@@ -298,6 +306,7 @@ const autosaveSchema = z.object({
     createdAt: z.coerce.date().default(() => new Date()),
     imageId: z.number().int().nullable(),
     categoryIds: z.array(z.number().int()),
+    tagIds: z.array(z.number().int()),
     authorIds: z.array(z.number().int()),
 });
 
@@ -374,6 +383,10 @@ export async function autosavePost(id: number | null, input: AutosaveInput): Pro
                 categories: {
                     deleteMany: {},
                     createMany: { data: d.categoryIds.map((categoryId) => ({ categoryId })) },
+                },
+                tags: {
+                    deleteMany: {},
+                    createMany: { data: d.tagIds.map((tagId) => ({ tagId })) },
                 },
                 authors: { deleteMany: {}, createMany: { data: authorRows(authorIds) } },
             },

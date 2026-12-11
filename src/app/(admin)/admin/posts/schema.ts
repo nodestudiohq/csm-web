@@ -35,6 +35,7 @@ export const postSchema = z
             .transform((v) => (v ? Number(v) : null))
             .pipe(z.number().int().positive().nullable()),
         categoryIds: idList,
+        tagIds: idList,
         authorIds: idList,
 
         isFeatured: bool,

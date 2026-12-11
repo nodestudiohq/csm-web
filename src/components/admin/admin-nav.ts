@@ -7,6 +7,7 @@ export type AdminNavIcon =
     | 'posts'
     | 'pages'
     | 'categories'
+    | 'tags'
     | 'media'
     | 'comments'
     | 'users'
@@ -30,6 +31,7 @@ const editorNav: AdminNavItem[] = [
     { title: 'Posts', url: '/admin/posts', icon: 'posts' },
     // { title: 'Pages', url: '/admin/pages', icon: 'pages' },
     { title: 'Categories', url: '/admin/categories', icon: 'categories' },
+    { title: 'Tags', url: '/admin/tags', icon: 'tags' },
     { title: 'Media', url: '/admin/media', icon: 'media' },
     // { title: 'Comments', url: '/admin/comments', icon: 'comments' },
     { title: 'Menu', url: '/admin/menu', icon: 'menu' },

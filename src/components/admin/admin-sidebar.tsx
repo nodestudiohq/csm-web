@@ -15,7 +15,7 @@ import {
     Menu,
     MessageSquare,
     Settings,
-    Tags,
+    Tag,
     Users,
 } from 'lucide-react';
 
@@ -64,6 +64,7 @@ const icons = {
     posts: FileText,
     pages: File,
     categories: FolderTree,
+    tags: Tag,
     media: ImageIcon,
     comments: MessageSquare,
     users: Users,

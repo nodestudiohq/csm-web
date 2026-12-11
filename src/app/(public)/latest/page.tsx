@@ -3,7 +3,6 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { ArticleRow } from '@/components/article-parts';
 import { PageHeader } from '@/components/page-header';
 import { NewsletterBand } from '@/components/newsletter-band';
 import { getArticles } from '@/lib/data';
@@ -46,9 +45,9 @@ async function LatestPageContent({ searchParams }: Props) {
 
             <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
                 <ul className="cm-border max-w-4xl border-y">
-                    {items.map((a) => (
+                    {/* {items.map((a) => (
                         <ArticleRow key={a.slug} a={a} />
-                    ))}
+                    ))} */}
                 </ul>
 
                 {pages > 1 && (

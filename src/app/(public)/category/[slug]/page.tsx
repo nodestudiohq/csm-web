@@ -2,22 +2,27 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArticleRow, SectionHeading } from '@/components/article-parts';
+import { SectionHeading } from '@/components/public/section-heading';
 import { PageHeader } from '@/components/page-header';
 import { NewsletterBand } from '@/components/newsletter-band';
-import { getArticlesByCategory, getTopic, getTopics } from '@/lib/data';
-
-// export const revalidate = 60;
+import { getArticlesByCategory, getTopic, getTopics } from './actions';
+import { ArticleRow } from './article-row';
 
 type Props = { params: Promise<{ slug: string }> };
 
-export async function generateStaticParams() {
-    const topics = await getTopics();
-    return topics.map((t) => ({ slug: t.slug }));
+const BUILD_PLACEHOLDER_SLUG = '__build_validation__';
+
+export function generateStaticParams() {
+    return [{ slug: BUILD_PLACEHOLDER_SLUG }];
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { slug } = await params;
+
+    if (slug === BUILD_PLACEHOLDER_SLUG) {
+        return {};
+    }
+
     const topic = await getTopic(slug);
     if (!topic) return {};
     return {
@@ -26,7 +31,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         alternates: { canonical: `/category/${slug}` },
         openGraph: {
             title: `${topic.name} | CyberSecurity Magazine`,
-            description: topic.description,
+            description: `${topic.description}`,
             url: `/category/${slug}`,
         },
     };
@@ -42,7 +47,7 @@ export default async function CategoryPage({ params }: Props) {
             <PageHeader
                 crumbs={[{ label: 'Topics' }, { label: topic.name }]}
                 title={topic.name}
-                description={topic.description}
+                description={topic.description ?? topic.name}
             >
                 <ul className="flex flex-wrap gap-2" aria-label="Other topics">
                     {topics

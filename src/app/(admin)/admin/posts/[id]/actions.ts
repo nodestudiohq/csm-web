@@ -21,7 +21,7 @@ export async function getEditPostData(rawId: string) {
     if (!Number.isInteger(id)) notFound();
 
     // NOTE: adjust this select to your Prisma schema (relation names, `position` field, etc.)
-    const [post, { categories, users, appUrl }] = await Promise.all([
+    const [post, { categories, tags, users, appUrl }] = await Promise.all([
         prisma.post.findUnique({
             where: { id },
             select: {
@@ -41,6 +41,7 @@ export async function getEditPostData(rawId: string) {
                 image: true,
                 categories: { select: { categoryId: true } },
                 authors: { select: { userId: true } },
+                tags: { select: { tagId: true } },
             },
         }),
         loadFormOptions(),
@@ -68,6 +69,7 @@ export async function getEditPostData(rawId: string) {
         allowComments: post.allowComments,
         noIndex: post.noIndex,
         categoryIds: post.categories.map((c) => c.categoryId),
+        tagIds: post.tags.map((c) => c.tagId),
         authorIds: post.authors.map((a) => a.userId),
         metaTitle: post.metaTitle ?? '',
         metaDescription: post.metaDescription ?? '',
@@ -75,5 +77,5 @@ export async function getEditPostData(rawId: string) {
         image: post.image ? { ...post.image, createdAt: post.image.createdAt.toISOString() } : null,
     };
 
-    return { initial, appUrl, currentUserId, categories, users };
+    return { initial, appUrl, currentUserId, categories, tags, users };
 }

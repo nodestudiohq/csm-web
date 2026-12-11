@@ -7,10 +7,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { Clock, Mail } from 'lucide-react';
-import sanitizeHtml from 'sanitize-html';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
-import { SectionHeading } from '@/components/article-parts';
 import { Breadcrumbs } from '@/components/page-header';
 import { NewsletterWidget } from '@/components/newsletter-widget';
 import {
@@ -23,6 +21,7 @@ import {
 import { GRID, coverFor, fmtDate, initials } from '@/lib/ui';
 import { env } from '@/env';
 import { connection } from 'next/server';
+import { SectionHeading } from '@/components/public/section-heading';
 
 type Props = { params: Promise<{ slug: string }> };
 

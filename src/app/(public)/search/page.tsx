@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { ArticleRow } from '@/components/article-parts';
 import { PageHeader } from '@/components/page-header';
 import { getTopics, searchArticles } from '@/lib/data';
 import { Suspense } from 'react';
@@ -76,9 +75,9 @@ async function SearchPageContent({ searchParams }: Props) {
                             {results.length} {results.length === 1 ? 'result' : 'results'}
                         </p>
                         <ul className="cm-border max-w-4xl border-y">
-                            {results.map((a) => (
+                            {/* {results.map((a) => (
                                 <ArticleRow key={a.slug} a={a} />
-                            ))}
+                            ))} */}
                         </ul>
                     </>
                 )}

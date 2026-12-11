@@ -25,6 +25,8 @@ import { HtmlEditor } from './html-editor';
 import { Media } from '@/components/media/media-picker-dialog';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { TagRow } from '../tags/schema';
+import { TagFormDialog } from '../tags/tag-form-dialog';
 
 type UserOption = { id: number; name: string };
 
@@ -39,6 +41,7 @@ type Values = {
     allowComments: boolean;
     noIndex: boolean;
     categoryIds: number[];
+    tagIds: number[];
     authorIds: number[]; // order = byline order, first is the primary author
     metaTitle: string;
     metaDescription: string;
@@ -82,6 +85,7 @@ function initialValues(post: PostFormInitial | undefined, currentUserId: number)
             allowComments: true,
             noIndex: false,
             categoryIds: [],
+            tagIds: [],
             authorIds: [currentUserId],
             metaTitle: '',
             metaDescription: '',
@@ -100,6 +104,7 @@ function initialValues(post: PostFormInitial | undefined, currentUserId: number)
         allowComments: post.allowComments,
         noIndex: post.noIndex,
         categoryIds: post.categoryIds,
+        tagIds: post.tagIds,
         authorIds: post.authorIds,
         metaTitle: post.metaTitle,
         metaDescription: post.metaDescription,
@@ -177,6 +182,7 @@ export function PostForm({
     appUrl,
     currentUserId,
     categories,
+    tags,
     users,
 }: {
     /** Pass an existing post to edit it; leave undefined to create a new one */
@@ -185,6 +191,7 @@ export function PostForm({
     appUrl: string;
     currentUserId: number;
     categories: CategoryRow[];
+    tags: TagRow[];
     users: UserOption[];
 }) {
     // A new post gets an id after its first autosave; from then on, saving it is an update
@@ -199,6 +206,7 @@ export function PostForm({
     const [slugTouched, setSlugTouched] = useState(Boolean(post));
     const [featured, setFeatured] = useState<Media | null>(post?.image ?? null);
     const [categoryDialogOpen, setCategoryDialogOpen] = useState(false);
+    const [tagDialogOpen, setTagDialogOpen] = useState(false);
     const [userDialogOpen, setUserDialogOpen] = useState(false);
     const router = useRouter();
     const [v, setV] = useState<Values>(() => initialValues(post, currentUserId));
@@ -224,6 +232,7 @@ export function PostForm({
         allowComments: v.allowComments,
         imageId: featured?.id ?? null,
         categoryIds: v.categoryIds,
+        tagIds: v.tagIds,
         authorIds: v.authorIds,
     } satisfies AutosaveInput);
 
@@ -259,7 +268,7 @@ export function PostForm({
                     if (postId === null) {
                         setPostId(result.id);
                         // Make a refresh land on the edit page instead of creating a duplicate
-                        window.history.replaceState(null, '', `/admin/posts/${result.id}/edit`);
+                        window.history.replaceState(null, '', `/admin/posts/${result.id}`);
                     }
                     setAutosave({ state: 'saved', at: new Date(result.savedAt) });
                 } else {
@@ -294,6 +303,10 @@ export function PostForm({
         categories.map((c) => c.id),
         (added) => setV((prev) => ({ ...prev, categoryIds: mergeIds(prev.categoryIds, added) }))
     );
+    const expectNewTag = useAutoSelectNew(
+        tags.map((c) => c.id),
+        (added) => setV((prev) => ({ ...prev, tagIds: mergeIds(prev.tagIds, added) }))
+    );
     const expectNewUser = useAutoSelectNew(
         users.map((u) => u.id),
         (added) => setV((prev) => ({ ...prev, authorIds: mergeIds(prev.authorIds, added) }))
@@ -303,6 +316,13 @@ export function PostForm({
         toast.success(message);
         setCategoryDialogOpen(false);
         expectNewCategory();
+        // router.refresh();
+    }
+
+    function handleTagSaved(message: string) {
+        toast.success(message);
+        setTagDialogOpen(false);
+        expectNewTag();
         // router.refresh();
     }
 
@@ -334,6 +354,9 @@ export function PostForm({
                 <input type="hidden" name="noIndex" value={String(v.noIndex)} />
                 {v.categoryIds.map((id) => (
                     <input key={`c-${id}`} type="hidden" name="categoryIds" value={id} />
+                ))}
+                {v.tagIds.map((id) => (
+                    <input key={`t-${id}`} type="hidden" name="tagIds" value={id} />
                 ))}
                 {v.authorIds.map((id) => (
                     <input key={`a-${id}`} type="hidden" name="authorIds" value={id} />
@@ -609,6 +632,31 @@ export function PostForm({
                         {err('categoryIds') && <p className="text-xs text-destructive">{err('categoryIds')}</p>}
                     </Panel>
 
+                    <Panel
+                        title={isPost ? 'Tags' : 'Tags (optional)'}
+                        action={<AddButton onClick={() => setTagDialogOpen(true)} />}
+                    >
+                        {tags.length === 0 ? (
+                            <p className="text-sm text-muted-foreground">No tags yet.</p>
+                        ) : (
+                            <div className="max-h-56 space-y-2 overflow-y-auto">
+                                {tags.map((c) => (
+                                    <div key={c.id} className="flex items-center gap-2">
+                                        <Checkbox
+                                            id={`tag-${c.id}`}
+                                            checked={v.tagIds.includes(c.id)}
+                                            onCheckedChange={() => set('tagIds', toggleId(v.tagIds, c.id))}
+                                        />
+                                        <Label htmlFor={`cat-${c.id}`} className="font-normal">
+                                            {c.name}
+                                        </Label>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+                        {err('tagIds') && <p className="text-xs text-destructive">{err('tagIds')}</p>}
+                    </Panel>
+
                     <Panel title="Authors" action={<AddButton onClick={() => setUserDialogOpen(true)} />}>
                         <div className="max-h-48 space-y-2 overflow-y-auto">
                             {users.map((u) => {
@@ -649,6 +697,15 @@ export function PostForm({
                 categories={categories}
                 onSaved={handleCategorySaved}
             />
+
+            <TagFormDialog
+                open={tagDialogOpen}
+                onOpenChange={setTagDialogOpen}
+                tag={null}
+                tags={tags}
+                onSaved={handleTagSaved}
+            />
+
             <UserFormDialog
                 open={userDialogOpen}
                 onOpenChange={setUserDialogOpen}

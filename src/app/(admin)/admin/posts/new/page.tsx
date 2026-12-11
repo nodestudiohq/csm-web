@@ -38,7 +38,15 @@ function FormSkeleton() {
 async function NewPostFormLoader() {
     await io();
     const session = await requireRole(['ADMIN', 'AUTHOR', 'EDITOR']);
-    const { categories, users, appUrl } = await loadFormOptions();
+    const { categories, tags, users, appUrl } = await loadFormOptions();
 
-    return <PostForm appUrl={appUrl} currentUserId={Number(session.user.id)} categories={categories} users={users} />;
+    return (
+        <PostForm
+            appUrl={appUrl}
+            currentUserId={Number(session.user.id)}
+            categories={categories}
+            tags={tags}
+            users={users}
+        />
+    );
 }

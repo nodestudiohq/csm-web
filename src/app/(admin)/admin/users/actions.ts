@@ -6,22 +6,12 @@ import { prisma } from '@/lib/prisma';
 import { requireRole } from '@/lib/auth/guards';
 import { getClientIp, logAudit } from '@/lib/audit';
 import { fieldErrors } from '@/lib/zod-errors';
-import {
-    AVATAR_MAX_SIZE,
-    AVATAR_TYPES,
-    createUserSchema,
-    isAvatarMime,
-    resetPasswordSchema,
-    userSchema,
-    type UserResult,
-} from '@/lib/users/schema';
+import { createUserSchema, resetPasswordSchema, userSchema, type UserResult } from '@/lib/users/schema';
 import { sendEmail } from '@/lib/email/send-email'; // adjust to wherever your sendEmail lives
 import { passwordResetEmail } from '@/lib/email/templates/password-reset';
 import { getSettings } from '@/lib/settings/queries';
 import { generateToken, hashPassword, hashToken } from '@/lib/auth/password';
 import { env } from '@/env';
-import { UploadUrlResult } from '@/lib/media/constants';
-import { randomUUID } from 'crypto';
 import z from 'zod';
 import { slugify } from '@/lib/slug';
 

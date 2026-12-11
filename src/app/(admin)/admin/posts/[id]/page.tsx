@@ -35,7 +35,7 @@ function FormSkeleton() {
 
 async function EditPostFormLoader({ params }: { params: Promise<{ id: string }> }) {
     const { id } = await params;
-    const { initial, appUrl, currentUserId, categories, users } = await getEditPostData(id);
+    const { initial, appUrl, currentUserId, categories, tags, users } = await getEditPostData(id);
 
     return (
         <PostForm
@@ -44,6 +44,7 @@ async function EditPostFormLoader({ params }: { params: Promise<{ id: string }> 
             appUrl={appUrl}
             currentUserId={currentUserId}
             categories={categories}
+            tags={tags}
             users={users}
         />
     );
