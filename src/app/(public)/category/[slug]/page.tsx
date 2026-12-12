@@ -1,14 +1,18 @@
-// app/category/[slug]/page.tsx
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { Suspense } from 'react';
 import { SectionHeading } from '@/components/public/section-heading';
 import { PageHeader } from '@/components/page-header';
 import { NewsletterBand } from '@/components/newsletter-band';
+import ArticleCard from '@/components/public/article-card';
+import { Pagination } from '@/components/public/pagination';
 import { getArticlesByCategory, getTopic, getTopics } from './actions';
-import { ArticleRow } from './article-row';
 
-type Props = { params: Promise<{ slug: string }> };
+type Props = {
+    params: Promise<{ slug: string }>;
+    searchParams: Promise<{ page?: string }>;
+};
 
 const BUILD_PLACEHOLDER_SLUG = '__build_validation__';
 
@@ -16,36 +20,63 @@ export function generateStaticParams() {
     return [{ slug: BUILD_PLACEHOLDER_SLUG }];
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+function parsePage(raw?: string) {
+    const n = Number.parseInt(raw ?? '1', 10);
+    return Number.isFinite(n) && n > 0 ? n : 1;
+}
+
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
     const { slug } = await params;
+    if (slug === BUILD_PLACEHOLDER_SLUG) return {};
 
-    if (slug === BUILD_PLACEHOLDER_SLUG) {
-        return {};
-    }
-
-    const topic = await getTopic(slug);
+    const [topic, sp] = await Promise.all([getTopic(slug), searchParams]);
     if (!topic) return {};
+
+    const page = parsePage(sp.page);
+    const canonical = page > 1 ? `/category/${slug}?page=${page}` : `/category/${slug}`;
+    const title = page > 1 ? `${topic.name} – Page ${page}` : topic.name;
+
     return {
-        title: topic.name,
+        title,
         description: topic.description,
-        alternates: { canonical: `/category/${slug}` },
+        alternates: { canonical },
         openGraph: {
-            title: `${topic.name} | CyberSecurity Magazine`,
+            title: `${title} | CyberSecurity Magazine`,
             description: `${topic.description}`,
-            url: `/category/${slug}`,
+            url: canonical,
         },
     };
 }
 
-export default async function CategoryPage({ params }: Props) {
-    const { slug } = await params;
-    const [topic, articles, topics] = await Promise.all([getTopic(slug), getArticlesByCategory(slug), getTopics()]);
-    if (!topic) notFound();
-
+export default function Page({ params, searchParams }: Props) {
     return (
         <main>
+            <Suspense fallback={<CategorySkeleton />}>
+                <CategoryPageContent params={params} searchParams={searchParams} />
+            </Suspense>
+        </main>
+    );
+}
+
+async function CategoryPageContent({ params, searchParams }: Props) {
+    const [{ slug }, sp] = await Promise.all([params, searchParams]);
+    const requestedPage = parsePage(sp.page);
+
+    const [topic, result, topics] = await Promise.all([
+        getTopic(slug),
+        getArticlesByCategory(slug, { page: requestedPage }),
+        getTopics(),
+    ]);
+    if (!topic) notFound();
+
+    const { articles, page, totalPages } = result;
+    // Out-of-range page (e.g. ?page=999) on a category that does have articles
+    if (articles.length === 0 && page > 1) notFound();
+
+    return (
+        <>
             <PageHeader
-                crumbs={[{ label: 'Topics' }, { label: topic.name }]}
+                crumbs={[{ label: 'Category' }, { label: topic.name }]}
                 title={topic.name}
                 description={topic.description ?? topic.name}
             >
@@ -66,13 +97,18 @@ export default async function CategoryPage({ params }: Props) {
             </PageHeader>
 
             <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
-                <p className="cm-muted mb-2 text-sm">{topic.count} articles in this topic</p>
                 {articles.length > 0 ? (
-                    <ul className="cm-border max-w-4xl border-y">
-                        {articles.map((a) => (
-                            <ArticleRow key={a.slug} a={a} />
-                        ))}
-                    </ul>
+                    <>
+                        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                            {articles.map((a) => (
+                                <li key={a.slug} className="flex">
+                                    <ArticleCard article={a} />
+                                </li>
+                            ))}
+                        </ul>
+
+                        <Pagination basePath={`/category/${slug}`} page={page} totalPages={totalPages} />
+                    </>
                 ) : (
                     <div className="cm-surface cm-border max-w-xl rounded-2xl border p-8">
                         <SectionHeading title="Nothing here yet" />
@@ -87,6 +123,23 @@ export default async function CategoryPage({ params }: Props) {
             </section>
 
             <NewsletterBand />
-        </main>
+        </>
+    );
+}
+
+function CategorySkeleton() {
+    return (
+        <div aria-busy="true">
+            <div className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 sm:pt-10">
+                <div className="min-h-48 animate-pulse rounded-2xl bg-muted/40" />
+            </div>
+            <div className="mx-auto max-w-7xl px-4 pt-10 sm:px-6">
+                <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                    {Array.from({ length: 6 }).map((_, i) => (
+                        <div key={i} className="h-80 animate-pulse rounded-2xl bg-muted/40" />
+                    ))}
+                </div>
+            </div>
+        </div>
     );
 }

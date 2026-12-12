@@ -63,10 +63,6 @@ export default function HomePage() {
             <Suspense fallback={<HomeSkeleton />}>
                 <HomePageContent />
             </Suspense>
-
-            {/* <PodcastSection episodes={EPISODES} channelUrl={YOUTUBE_CHANNEL_URL} /> */}
-
-            {/* Newsletter section, unchanged */}
         </main>
     );
 }
