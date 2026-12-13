@@ -1,5 +1,4 @@
 import { prisma } from '@/lib/prisma';
-import { slugify } from '@/lib/slug';
 import { Prisma, PostStatus, PostType } from '@/generated/prisma/client';
 import { connection } from 'next/server';
 import { Category } from '@/types/category.type';
