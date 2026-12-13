@@ -1,54 +1,76 @@
-// app/author/[slug]/page.tsx
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { Suspense } from 'react';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Breadcrumbs } from '@/components/page-header';
 import { NewsletterBand } from '@/components/newsletter-band';
-import { SITE_URL, getArticlesByAuthor, getAuthor, getAuthors } from '@/lib/data';
-import { fmtViews, initials } from '@/lib/ui';
-import { ArticleRow } from '../../category/[slug]/article-row';
+import ArticleCard from '@/components/public/article-card';
+import { Pagination } from '@/components/public/pagination';
+import { env } from '@/env';
+import { getArticlesByAuthor, getAuthor, parsePage } from './actions';
 
-// export const revalidate = 60;
+type Props = {
+    params: Promise<{ slug: string }>;
+    searchParams: Promise<{ page?: string }>;
+};
 
-type Props = { params: Promise<{ slug: string }> };
+const BUILD_PLACEHOLDER_SLUG = '__build_validation__';
 
-export async function generateStaticParams() {
-    const authors = await getAuthors();
-    return authors.map((a) => ({ slug: a.slug }));
+export function generateStaticParams() {
+    return [{ slug: BUILD_PLACEHOLDER_SLUG }];
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
     const { slug } = await params;
-    const author = await getAuthor(slug);
+    if (slug === BUILD_PLACEHOLDER_SLUG) return {};
+
+    const [author, sp] = await Promise.all([getAuthor(slug), searchParams]);
     if (!author) return {};
+
+    const page = parsePage(sp.page);
+    const canonical = page > 1 ? `/author/${slug}?page=${page}` : `/author/${slug}`;
+    const title = page > 1 ? `${author.name} – Page ${page}` : author.name;
+
     return {
-        title: author.name,
-        description: `${author.name} covers ${author.beat.toLowerCase()} for CyberSecurity Magazine. ${author.bio}`,
-        alternates: { canonical: `/author/${slug}` },
-        openGraph: { type: 'profile', title: `${author.name} | CyberSecurity Magazine`, url: `/author/${slug}` },
+        title,
+        description: `${author.name} covers for CyberSecurity Magazine.`,
+        alternates: { canonical },
+        openGraph: { type: 'profile', title: `${title} | CyberSecurity Magazine`, url: canonical },
     };
 }
 
-export default async function AuthorPage({ params }: Props) {
-    const { slug } = await params;
-    const [author, articles] = await Promise.all([getAuthor(slug), getArticlesByAuthor(slug)]);
+export default function AuthorPage({ params, searchParams }: Props) {
+    return (
+        <main>
+            <Suspense fallback={<AuthorSkeleton />}>
+                <AuthorPageContent params={params} searchParams={searchParams} />
+            </Suspense>
+        </main>
+    );
+}
+
+async function AuthorPageContent({ params, searchParams }: Props) {
+    const [{ slug }, sp] = await Promise.all([params, searchParams]);
+    const requestedPage = parsePage(sp.page);
+
+    const [author, result] = await Promise.all([getAuthor(slug), getArticlesByAuthor(slug, { page: requestedPage })]);
     if (!author) notFound();
 
-    const totalViews = articles.reduce((sum, a) => sum + a.views, 0);
+    const { articles, page, totalPages } = result;
+    if (articles.length === 0 && page > 1) notFound();
 
     const jsonLd = {
         '@context': 'https://schema.org',
         '@type': 'Person',
         name: author.name,
-        description: author.bio,
-        url: `${SITE_URL}/author/${author.slug}`,
+        description: 'Cyber Security Magazine',
+        url: `${env.APP_URL}/author/${author.slug}`,
         jobTitle: 'Reporter',
         worksFor: { '@type': 'Organization', name: 'CyberSecurity Magazine' },
-        sameAs: author.links.map((l) => l.href),
     };
 
     return (
-        <main>
+        <>
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
@@ -63,61 +85,64 @@ export default async function AuthorPage({ params }: Props) {
                                 className="text-3xl font-semibold"
                                 style={{ background: 'var(--cm-fg)', color: 'var(--cm-bg)' }}
                             >
-                                {initials(author.name)}
+                                {author.name
+                                    .split(' ')
+                                    .map((p) => p[0])
+                                    .join('')}
                             </AvatarFallback>
                         </Avatar>
                         <div>
                             <h1 className="text-4xl font-extrabold tracking-tight [font-family:var(--font-display)] md:text-5xl">
                                 {author.name}
                             </h1>
-                            <p className="cm-brand-text mt-1 font-semibold">{author.beat}</p>
-                            <p className="cm-fg-2 mt-3 max-w-2xl text-lg leading-relaxed">{author.bio}</p>
-                            <ul className="mt-4 flex flex-wrap gap-4 text-sm font-medium">
-                                {author.links.map((l) => (
-                                    <li key={l.label}>
-                                        <a
-                                            href={l.href}
-                                            target="_blank"
-                                            rel="noopener noreferrer me"
-                                            className="cm-fg-2 cm-hover-brand underline underline-offset-4"
-                                        >
-                                            {l.label}
-                                        </a>
-                                    </li>
-                                ))}
-                            </ul>
                         </div>
                     </div>
-
-                    <dl className="mt-8 flex flex-wrap gap-8">
-                        <div>
-                            <dt className="cm-muted text-sm">Articles</dt>
-                            <dd className="text-3xl font-extrabold [font-family:var(--font-display)]">
-                                {author.count}
-                            </dd>
-                        </div>
-                        <div>
-                            <dt className="cm-muted text-sm">Reads on recent work</dt>
-                            <dd className="text-3xl font-extrabold [font-family:var(--font-display)]">
-                                {fmtViews(totalViews)}
-                            </dd>
-                        </div>
-                    </dl>
                 </div>
             </header>
 
             <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
-                <h2 className="mb-2 text-2xl font-extrabold tracking-tight [font-family:var(--font-display)] md:text-3xl">
+                <h2 className="mb-6 text-2xl font-extrabold tracking-tight [font-family:var(--font-display)] md:text-3xl">
                     Recent articles
                 </h2>
-                <ul className="cm-border max-w-4xl border-y">
-                    {/* {articles.map((a) => (
-                        // <ArticleRow key={a.slug} />
-                    ))} */}
-                </ul>
+
+                {articles.length > 0 ? (
+                    <>
+                        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                            {articles.map((a) => (
+                                <li key={a.slug} className="flex">
+                                    <ArticleCard article={a} />
+                                </li>
+                            ))}
+                        </ul>
+
+                        <Pagination basePath={`/author/${slug}`} page={page} totalPages={totalPages} />
+                    </>
+                ) : (
+                    <p className="cm-fg-2">No articles published yet.</p>
+                )}
             </section>
 
             <NewsletterBand />
-        </main>
+        </>
+    );
+}
+
+function AuthorSkeleton() {
+    return (
+        <div aria-busy="true">
+            <div className="mx-auto max-w-7xl px-4 pt-8 sm:px-6">
+                <div className="flex items-center gap-6">
+                    <div className="h-24 w-24 animate-pulse rounded-full bg-muted/40" />
+                    <div className="h-12 w-64 animate-pulse rounded-lg bg-muted/40" />
+                </div>
+            </div>
+            <div className="mx-auto max-w-7xl px-4 pt-10 sm:px-6">
+                <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                    {Array.from({ length: 6 }).map((_, i) => (
+                        <div key={i} className="h-80 animate-pulse rounded-2xl bg-muted/40" />
+                    ))}
+                </div>
+            </div>
+        </div>
     );
 }
