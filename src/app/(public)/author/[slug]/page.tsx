@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Breadcrumbs } from '@/components/page-header';
 import { NewsletterBand } from '@/components/newsletter-band';
 import ArticleCard from '@/components/public/article-card';
@@ -81,14 +81,20 @@ async function AuthorPageContent({ params, searchParams }: Props) {
                     <Breadcrumbs items={[{ label: 'Authors' }, { label: author.name }]} />
                     <div className="mt-6 flex flex-col gap-6 sm:flex-row sm:items-center">
                         <Avatar className="h-24 w-24">
+                            {author.photo && (
+                                <AvatarImage src={author.photo.url} alt={author.name} className="object-cover" />
+                            )}
                             <AvatarFallback
                                 className="text-3xl font-semibold"
                                 style={{ background: 'var(--cm-fg)', color: 'var(--cm-bg)' }}
                             >
                                 {author.name
                                     .split(' ')
+                                    .filter(Boolean)
                                     .map((p) => p[0])
-                                    .join('')}
+                                    .slice(0, 2)
+                                    .join('')
+                                    .toUpperCase()}
                             </AvatarFallback>
                         </Avatar>
                         <div>
