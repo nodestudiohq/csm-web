@@ -196,7 +196,7 @@ CREATE TABLE `visitors` (
     `country` CHAR(2) NULL,
     `region` VARCHAR(100) NULL,
     `city` VARCHAR(100) NULL,
-    `referrer` VARCHAR(512) NULL,
+    `utm_source` VARCHAR(255) NULL,
     `referrer_host` VARCHAR(255) NULL,
     `device` ENUM('DESKTOP', 'MOBILE', 'TABLET', 'UNKNOWN') NOT NULL DEFAULT 'UNKNOWN',
     `browser` VARCHAR(64) NULL,
@@ -204,7 +204,8 @@ CREATE TABLE `visitors` (
     `is_bot` BOOLEAN NOT NULL DEFAULT false,
     `created_at` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
 
-    INDEX `visitors_created_at_idx`(`created_at`),
+    INDEX `visitors_utm_source_created_at_idx`(`utm_source`, `created_at`),
+    INDEX `visitors_referrer_host_created_at_idx`(`referrer_host`, `created_at`),
     INDEX `visitors_path_created_at_idx`(`path`, `created_at`),
     INDEX `visitors_country_created_at_idx`(`country`, `created_at`),
     INDEX `visitors_visitor_hash_created_at_idx`(`visitor_hash`, `created_at`),

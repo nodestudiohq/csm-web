@@ -16,6 +16,7 @@ let flushing = false;
 
 export type TrackInput = {
     path: string;
+    search?: string | null; // e.g. req.nextUrl.search -> "?utm_source=x"
     ip: string;
     userAgent: string;
     referrer: string | null;
@@ -34,18 +35,20 @@ function cut(v: string | null | undefined, max: number) {
     return v ? v.slice(0, max) : null;
 }
 
-function parseReferrer(referrer: string | null, host: string) {
-    if (!referrer) return { referrer: null, referrerHost: null };
+function parseReferrerHost(referrer: string | null, host: string) {
+    if (!referrer) return null;
     try {
         const u = new URL(referrer);
-        if (u.host === host) return { referrer: null, referrerHost: null }; // internal navigation
-        return {
-            referrer: cut(`${u.origin}${u.pathname}`, 512), // drop query string
-            referrerHost: cut(u.hostname.replace(/^www\./, ''), 255),
-        };
+        if (u.host === host) return null; // internal navigation
+        return cut(u.hostname.replace(/^www\./, ''), 255);
     } catch {
-        return { referrer: null, referrerHost: null };
+        return null;
     }
+}
+
+function parseUtmSource(search: string | null | undefined) {
+    // lowercased so "Google" and "google" group together
+    return cut(new URLSearchParams(search ?? '').get('utm_source')?.trim().toLowerCase(), 255);
 }
 
 function deviceOf(type: string | undefined, bot: boolean): DeviceType {
@@ -67,7 +70,6 @@ export function track(input: TrackInput) {
 
     const bot = isbot(input.userAgent);
     const ua = new UAParser(input.userAgent).getResult();
-    const ref = parseReferrer(input.referrer, input.host);
 
     buffer.push({
         ip: input.ip && input.ip !== 'unknown' ? input.ip.slice(0, 64) : null,
@@ -76,8 +78,8 @@ export function track(input: TrackInput) {
         country: validCountry(input.country),
         region: null, // filled from GeoIP at flush time
         city: null,
-        referrer: ref.referrer,
-        referrerHost: ref.referrerHost,
+        utmSource: parseUtmSource(input.search),
+        referrerHost: parseReferrerHost(input.referrer, input.host),
         device: deviceOf(ua.device.type, bot),
         browser: cut(ua.browser.name, 64),
         os: cut(ua.os.name, 64),

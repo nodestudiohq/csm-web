@@ -359,7 +359,7 @@ model Visitor {
   city    String? @db.VarChar(100)
 
   // Traffic source
-  referrer     String? @db.VarChar(512)
+  utmSource    String? @map("utm_source") @db.VarChar(255)
   referrerHost String? @map("referrer_host") @db.VarChar(255) // e.g. google.com
 
   // Client
@@ -370,7 +370,8 @@ model Visitor {
 
   createdAt DateTime @default(now()) @map("created_at")
 
-  @@index([createdAt])
+  @@index([utmSource, createdAt])
+  @@index([referrerHost, createdAt])
   @@index([path, createdAt])
   @@index([country, createdAt])
   @@index([visitorHash, createdAt])
