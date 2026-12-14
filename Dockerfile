@@ -15,7 +15,7 @@ ENV NEXT_TELEMETRY_DISABLED=1
 COPY . .
 # Generate Prisma Client
 RUN npx prisma generate
-RUN mkdir -p public && npm run build
+RUN mkdir -p public && npx prisma migrate deploy && npm run build
 
 # Production runtime
 FROM base AS runner
@@ -43,4 +43,4 @@ USER nextjs
 
 EXPOSE 3000
 
-CMD ["sh", "-c", "npx prisma migrate deploy && node server.js"]
+CMD ["sh", "-c", "node server.js"]
