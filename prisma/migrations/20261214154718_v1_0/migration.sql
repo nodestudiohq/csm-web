@@ -53,6 +53,17 @@ CREATE TABLE `categories` (
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- CreateTable
+CREATE TABLE `tags` (
+    `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `slug` VARCHAR(64) NOT NULL,
+    `name` VARCHAR(100) NOT NULL,
+    `description` VARCHAR(255) NULL,
+
+    UNIQUE INDEX `tags_slug_key`(`slug`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
 CREATE TABLE `posts` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
     `type` ENUM('POST', 'PAGE') NOT NULL DEFAULT 'POST',
@@ -101,6 +112,17 @@ CREATE TABLE `post_categories` (
     INDEX `post_categories_category_id_post_id_idx`(`category_id`, `post_id`),
     INDEX `post_categories_post_id_idx`(`post_id`),
     PRIMARY KEY (`post_id`, `category_id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `post_tags` (
+    `post_id` INTEGER NOT NULL,
+    `tag_id` INTEGER NOT NULL,
+    `created_at` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+
+    INDEX `post_tags_tag_id_post_id_idx`(`tag_id`, `post_id`),
+    INDEX `post_tags_post_id_idx`(`post_id`),
+    PRIMARY KEY (`post_id`, `tag_id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- CreateTable
@@ -166,11 +188,11 @@ CREATE TABLE `settings` (
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- CreateTable
-CREATE TABLE `post_views` (
+CREATE TABLE `visitors` (
     `id` BIGINT NOT NULL AUTO_INCREMENT,
-    `post_id` INTEGER NULL,
     `path` VARCHAR(255) NOT NULL,
     `visitor_hash` VARCHAR(64) NOT NULL,
+    `ip` VARCHAR(64) NULL,
     `country` CHAR(2) NULL,
     `region` VARCHAR(100) NULL,
     `city` VARCHAR(100) NULL,
@@ -182,11 +204,10 @@ CREATE TABLE `post_views` (
     `is_bot` BOOLEAN NOT NULL DEFAULT false,
     `created_at` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
 
-    INDEX `post_views_created_at_idx`(`created_at`),
-    INDEX `post_views_post_id_created_at_idx`(`post_id`, `created_at`),
-    INDEX `post_views_path_created_at_idx`(`path`, `created_at`),
-    INDEX `post_views_country_created_at_idx`(`country`, `created_at`),
-    INDEX `post_views_visitor_hash_created_at_idx`(`visitor_hash`, `created_at`),
+    INDEX `visitors_created_at_idx`(`created_at`),
+    INDEX `visitors_path_created_at_idx`(`path`, `created_at`),
+    INDEX `visitors_country_created_at_idx`(`country`, `created_at`),
+    INDEX `visitors_visitor_hash_created_at_idx`(`visitor_hash`, `created_at`),
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
@@ -234,6 +255,12 @@ ALTER TABLE `post_categories` ADD CONSTRAINT `post_categories_post_id_fkey` FORE
 ALTER TABLE `post_categories` ADD CONSTRAINT `post_categories_category_id_fkey` FOREIGN KEY (`category_id`) REFERENCES `categories`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
+ALTER TABLE `post_tags` ADD CONSTRAINT `post_tags_post_id_fkey` FOREIGN KEY (`post_id`) REFERENCES `posts`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `post_tags` ADD CONSTRAINT `post_tags_tag_id_fkey` FOREIGN KEY (`tag_id`) REFERENCES `tags`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
 ALTER TABLE `revisions` ADD CONSTRAINT `revisions_post_id_fkey` FOREIGN KEY (`post_id`) REFERENCES `posts`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
@@ -244,9 +271,6 @@ ALTER TABLE `comments` ADD CONSTRAINT `comments_post_id_fkey` FOREIGN KEY (`post
 
 -- AddForeignKey
 ALTER TABLE `comments` ADD CONSTRAINT `comments_parent_id_fkey` FOREIGN KEY (`parent_id`) REFERENCES `comments`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE `post_views` ADD CONSTRAINT `post_views_post_id_fkey` FOREIGN KEY (`post_id`) REFERENCES `posts`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE `menu_items` ADD CONSTRAINT `menu_items_parent_id_fkey` FOREIGN KEY (`parent_id`) REFERENCES `menu_items`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;

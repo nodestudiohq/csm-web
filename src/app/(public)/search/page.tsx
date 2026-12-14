@@ -1,108 +1,121 @@
-// app/search/page.tsx
 import type { Metadata } from 'next';
-import Link from 'next/link';
-import { Search } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { PageHeader } from '@/components/page-header';
-import { getTopics, searchArticles } from '@/lib/data';
+import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
+import { PageHeader } from '@/components/page-header';
+import { NewsletterBand } from '@/components/newsletter-band';
+import ArticleCard from '@/components/public/article-card';
+import { Pagination } from '@/components/public/pagination';
+import { parsePage } from '@/lib/article/helper';
+import { normalizeQuery, searchArticles } from './actions';
 
-export const metadata: Metadata = {
-    title: 'Search',
-    robots: { index: false, follow: true }, // search result pages should not be indexed
+type Props = {
+    searchParams: Promise<{ q?: string; page?: string }>;
 };
 
-type Props = { searchParams: Promise<{ q?: string }> };
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+    const sp = await searchParams;
+    const q = normalizeQuery(sp.q);
 
-const POPULAR = ['ransomware', 'zero-day', 'phishing', 'CERT-In', 'supply chain'];
+    return {
+        title: q ? `Search results for “${q}”` : 'Search',
+        robots: { index: false, follow: true }, // keep search result pages out of the index
+        alternates: { canonical: '/search' },
+    };
+}
 
-export default async function SearchPage({ searchParams }: Props) {
-    <Suspense fallback={<div>Loading...</div>}>
-        <SearchPageContent searchParams={searchParams} />
-    </Suspense>;
+export default function Page({ searchParams }: Props) {
+    return (
+        <main>
+            <Suspense fallback={<SearchSkeleton />}>
+                <SearchPageContent searchParams={searchParams} />
+            </Suspense>
+        </main>
+    );
 }
 
 async function SearchPageContent({ searchParams }: Props) {
-    const { q = '' } = await searchParams;
-    const query = q.trim().slice(0, 100);
-    const [results, topics] = await Promise.all([searchArticles(query), getTopics()]);
+    const sp = await searchParams;
+    const q = normalizeQuery(sp.q);
+    const requestedPage = parsePage(sp.page);
+    const basePath: string = `/search?q=${q}`;
+
+    const result = await searchArticles(q, { page: requestedPage });
+    const { articles, total, page, totalPages } = result;
+
+    if (q && articles.length === 0 && page > 1) notFound();
 
     return (
-        <main>
-            <PageHeader crumbs={[{ label: 'Search' }]} title={query ? `Results for “${query}”` : 'Search'}>
-                <form action="/search" method="get" role="search" className="flex max-w-xl gap-3">
-                    <label htmlFor="q" className="sr-only">
+        <>
+            <PageHeader
+                crumbs={[{ label: 'Search' }]}
+                title={q ? `Results for “${q}”` : 'Search'}
+                description={
+                    q
+                        ? `${total} ${total === 1 ? 'article' : 'articles'} found`
+                        : 'Search CyberSecurity Magazine for reporting, analysis and guides.'
+                }
+            >
+                <form action="/search" method="get" role="search" className="flex max-w-xl gap-2">
+                    <label htmlFor="search-q" className="sr-only">
                         Search articles
                     </label>
-                    <Input
-                        id="q"
-                        name="q"
+                    <input
+                        id="search-q"
                         type="search"
-                        defaultValue={query}
-                        placeholder="Search articles, topics and tags"
-                        className="cm-surface cm-border cm-fg h-12 text-base"
+                        name="q"
+                        defaultValue={q}
+                        maxLength={100}
+                        placeholder="Search articles…"
+                        autoComplete="off"
+                        className="cm-surface cm-border cm-focus h-11 flex-1 rounded-full border px-5 text-sm"
                     />
-                    <Button type="submit" size="lg" className="cm-btn-brand h-12 px-5">
-                        <Search className="h-4 w-4" aria-hidden="true" />
+                    <button type="submit" className="cm-brand-bg cm-focus h-11 rounded-full px-6 text-sm font-semibold">
                         Search
-                    </Button>
+                    </button>
                 </form>
             </PageHeader>
 
             <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
-                {!query && (
-                    <div className="max-w-2xl">
-                        <p className="cm-fg-2">Try one of these popular searches:</p>
-                        <ul className="mt-3 flex flex-wrap gap-2">
-                            {POPULAR.map((p) => (
-                                <li key={p}>
-                                    <Link
-                                        href={`/search?q=${encodeURIComponent(p)}`}
-                                        className="cm-surface cm-border cm-fg-2 cm-hover-fg cm-focus inline-block rounded-full border px-3.5 py-1.5 text-sm font-medium"
-                                    >
-                                        {p}
-                                    </Link>
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
-                )}
-
-                {query && results.length > 0 && (
+                {!q ? (
+                    <p className="cm-fg-2">Type a keyword above to find articles.</p>
+                ) : articles.length > 0 ? (
                     <>
-                        <p className="cm-muted mb-2 text-sm" role="status">
-                            {results.length} {results.length === 1 ? 'result' : 'results'}
-                        </p>
-                        <ul className="cm-border max-w-4xl border-y">
-                            {/* {results.map((a) => (
-                                <ArticleRow key={a.slug} a={a} />
-                            ))} */}
-                        </ul>
-                    </>
-                )}
-
-                {query && results.length === 0 && (
-                    <div className="max-w-2xl" role="status">
-                        <p className="text-lg font-semibold">No articles match “{query}”.</p>
-                        <p className="cm-fg-2 mt-2">
-                            Check the spelling, try a shorter or more general term, or browse a topic:
-                        </p>
-                        <ul className="mt-4 flex flex-wrap gap-2">
-                            {topics.map((t) => (
-                                <li key={t.slug}>
-                                    <Link
-                                        href={`/category/${t.slug}`}
-                                        className="cm-surface cm-border cm-fg-2 cm-hover-fg cm-focus inline-block rounded-full border px-3.5 py-1.5 text-sm font-medium"
-                                    >
-                                        {t.name}
-                                    </Link>
+                        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                            {articles.map((a) => (
+                                <li key={a.slug} className="flex">
+                                    <ArticleCard article={a} />
                                 </li>
                             ))}
                         </ul>
+
+                        <Pagination basePath={basePath} page={page} totalPages={totalPages} />
+                    </>
+                ) : (
+                    <div className="cm-surface cm-border max-w-xl rounded-2xl border p-8">
+                        <h2 className="text-xl font-bold">No results for “{q}”</h2>
+                        <p className="cm-fg-2 mt-2">Check the spelling or try fewer, more general keywords.</p>
                     </div>
                 )}
             </section>
-        </main>
+
+            <NewsletterBand />
+        </>
+    );
+}
+
+function SearchSkeleton() {
+    return (
+        <div aria-busy="true">
+            <div className="mx-auto max-w-7xl px-4 pt-8 sm:px-6">
+                <div className="h-40 animate-pulse rounded-2xl bg-muted/40" />
+            </div>
+            <div className="mx-auto max-w-7xl px-4 pt-10 sm:px-6">
+                <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                    {Array.from({ length: 6 }).map((_, i) => (
+                        <div key={i} className="h-80 animate-pulse rounded-2xl bg-muted/40" />
+                    ))}
+                </div>
+            </div>
+        </div>
     );
 }

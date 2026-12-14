@@ -188,7 +188,6 @@ model Post {
   // Relations (child models should use onDelete: Cascade back to Post)
   revisions Revision[]
   comments  Comment[]
-  postViews PostView[]
 
   // Public listings: "published, newest first" (+ soft-delete filter)
   @@index([isFeatured, status, ownerId, imageId])
@@ -347,18 +346,12 @@ model Setting {
 // Raw event log: one row per page view. Powers "last 24h / live" views and
 // any ad-hoc breakdown (device, browser, referrer, city...).
 // Prune rows older than ~90 days once they are rolled up into the daily tables.
-model PostView {
-  id BigInt @id @default(autoincrement())
-
-  // Set for blog posts; null for home, category, search and other pages
-  postId Int?  @map("post_id")
-  post   Post? @relation(fields: [postId], references: [id], onDelete: SetNull)
-
-  path String @db.VarChar(255) // e.g. /blog/my-post, /about (no query string)
-
-  // Privacy-friendly unique visitor id: sha256(ip + userAgent + daily salt).
+model Visitor {
+  id          BigInt  @id @default(autoincrement())
+  path        String  @db.VarChar(255) // e.g. /blog/my-post, /about (no query string)
   // Never store the raw IP here.
-  visitorHash String @map("visitor_hash") @db.VarChar(64)
+  visitorHash String  @map("visitor_hash") @db.VarChar(64)
+  ip          String? @db.VarChar(64)
 
   // Geo (resolve from IP at write time, e.g. MaxMind GeoLite2, then discard IP)
   country String? @db.Char(2) // ISO 3166-1 alpha-2, e.g. "IN"
@@ -378,11 +371,10 @@ model PostView {
   createdAt DateTime @default(now()) @map("created_at")
 
   @@index([createdAt])
-  @@index([postId, createdAt])
   @@index([path, createdAt])
   @@index([country, createdAt])
   @@index([visitorHash, createdAt])
-  @@map("post_views")
+  @@map("visitors")
 }
 
 model MenuItem {

@@ -77,7 +77,7 @@ export async function pruneAnalytics(days: number): Promise<ActionResult> {
     try {
         const cutoff = new Date(Date.now() - parsed.data * 86_400_000);
         // Raw events only. The daily rollup tables are kept.
-        const { count } = await prisma.postView.deleteMany({ where: { createdAt: { lt: cutoff } } });
+        const { count } = await prisma.visitor.deleteMany({ where: { createdAt: { lt: cutoff } } });
 
         await logAudit({
             type: 'DELETE',

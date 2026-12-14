@@ -7,7 +7,8 @@ import { NewsletterBand } from '@/components/newsletter-band';
 import ArticleCard from '@/components/public/article-card';
 import { Pagination } from '@/components/public/pagination';
 import { env } from '@/env';
-import { getArticlesByAuthor, getAuthor, parsePage } from './actions';
+import { getArticlesByAuthor, getAuthor } from './actions';
+import { parsePage } from '@/lib/article/helper';
 
 type Props = {
     params: Promise<{ slug: string }>;
@@ -82,7 +83,12 @@ async function AuthorPageContent({ params, searchParams }: Props) {
                     <div className="mt-6 flex flex-col gap-6 sm:flex-row sm:items-center">
                         <Avatar className="h-24 w-24">
                             {author.photo && (
-                                <AvatarImage src={author.photo.url} alt={author.name} className="object-cover" />
+                                <AvatarImage
+                                    src={author.photo.url}
+                                    alt={author.name}
+                                    loading="eager"
+                                    className="object-cover"
+                                />
                             )}
                             <AvatarFallback
                                 className="text-3xl font-semibold"
@@ -101,6 +107,7 @@ async function AuthorPageContent({ params, searchParams }: Props) {
                             <h1 className="text-4xl font-extrabold tracking-tight [font-family:var(--font-display)] md:text-5xl">
                                 {author.name}
                             </h1>
+                            <p>{author.bio ?? 'Cyber Security Magazine'}</p>
                         </div>
                     </div>
                 </div>
