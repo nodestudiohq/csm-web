@@ -36,7 +36,7 @@ export default function ArticleThumbnail({
     className?: string;
     sizes: string;
 }) {
-    if (!url) return <Cover />;
+    if (!url) return <Cover className={className} />;
     return (
         <div className={`relative overflow-hidden ${className}`}>
             <Image src={url} alt="" fill sizes={sizes} className="object-cover" />
