@@ -108,7 +108,7 @@ export async function getData() {
         prisma.post.findMany({
             where,
             select: postSelect,
-            take: 9,
+            take: 10,
             orderBy: {
                 createdAt: 'desc',
             },
@@ -146,7 +146,7 @@ export async function getData() {
         }),
     ]);
 
-    const posts = postRows.map(toArticle);
+    const postsOld = postRows.map(toArticle);
     const featured = featuredRows.map(toArticle);
     const mostReads = mostRows.map(toArticle);
 
@@ -155,7 +155,8 @@ export async function getData() {
         slug: category.slug,
     }));
 
-    const lead = posts[0] ?? undefined;
+    const lead = postsOld[0] ?? undefined;
+    const posts = postsOld.filter((item) => item.slug !== lead.slug);
 
     return {
         lead,

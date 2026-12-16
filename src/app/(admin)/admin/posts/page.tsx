@@ -106,6 +106,7 @@ async function PostsList({ searchParams }: { searchParams: SearchParams }) {
             isFeatured: true,
             viewCount: true,
             updatedAt: true,
+            createdAt: true,
             owner: { select: { name: true } },
             image: { select: { thumbUrl: true, url: true, alt: true } },
             authors: {
@@ -226,7 +227,7 @@ async function PostsList({ searchParams }: { searchParams: SearchParams }) {
                                         </TableCell>
 
                                         <TableCell className="whitespace-nowrap text-sm">
-                                            <div>{dateFormat.format(post.updatedAt)}</div>
+                                            <div>{dateFormat.format(post.createdAt)}</div>
                                             <div className="text-xs text-muted-foreground">{dateLabel}</div>
                                         </TableCell>
 

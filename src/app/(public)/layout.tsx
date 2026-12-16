@@ -88,9 +88,9 @@ function SiteHeader() {
                 <Link href="/" className="cm-focus flex items-center gap-2.5">
                     <span
                         className="cm-fg-bg grid h-8 w-8 place-items-center rounded-lg"
-                        style={{ background: 'var(--cm-fg)', color: 'var(--cm-bg)' }}
+                        style={{ background: 'white', color: 'var(--cm-bg)' }}
                     >
-                        <Shield className="h-4 w-4" aria-hidden="true" />
+                        <img src={'/favicon.ico'} className="size-5" />
                     </span>
                     <span className="cm-fg text-lg font-extrabold tracking-tight [font-family:var(--font-display)]">
                         CyberSecurity <span className="cm-brand-text">Magazine</span>

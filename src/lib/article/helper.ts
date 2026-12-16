@@ -115,7 +115,7 @@ export async function getArticlePage(
         prisma.post.count({ where }),
         prisma.post.findMany({
             where,
-            orderBy: [{ id: 'desc' }],
+            orderBy: [{ createdAt: 'desc' }],
             skip: (safePage - 1) * pageSize,
             take: pageSize,
             select: postSelect,

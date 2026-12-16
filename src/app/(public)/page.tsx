@@ -188,16 +188,20 @@ async function HomePageContent() {
                                                     {i > 0 && <Separator className="cm-line-bg" />}
                                                     <Link
                                                         href={`/${a.slug}`}
-                                                        className="cm-hover-bg cm-focus flex gap-4 rounded-xl p-4 transition-colors"
+                                                        className="cm-hover-bg cm-focus flex items-center gap-4 rounded-xl p-4 transition-colors"
                                                     >
-                                                        <span className="cm-rank text-3xl font-extrabold leading-none [font-family:var(--font-display)]">
+                                                        <span className="cm-rank w-6 shrink-0 text-3xl font-extrabold leading-none [font-family:var(--font-display)]">
                                                             {i + 1}
                                                         </span>
-                                                        <span>
-                                                            <span className="block font-semibold leading-snug">
-                                                                {a.title}
-                                                            </span>
-                                                            <span className="cm-muted mt-1 block text-sm">0 reads</span>
+
+                                                        <ArticleThumbnail
+                                                            url={a.image?.thumbnail ?? a.image?.url}
+                                                            className="h-16 w-16 shrink-0 rounded-lg"
+                                                            sizes="64px"
+                                                        />
+
+                                                        <span className="min-w-0 flex-1 font-semibold leading-snug">
+                                                            <span className="line-clamp-3">{a.title}</span>
                                                         </span>
                                                     </Link>
                                                 </li>
