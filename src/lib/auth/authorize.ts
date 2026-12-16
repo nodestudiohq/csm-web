@@ -10,7 +10,7 @@ import { accountLockedTemplate } from '../email/templates/account-locked';
 import { generateToken, hashToken } from './password';
 
 const MAX_FAILED_ATTEMPTS = 1; // per account
-const LOCK_MINUTES = 15;
+const LOCK_MINUTES = 1;
 const IP_WINDOW_MINUTES = 15;
 const MAX_FAILURES_PER_IP = 20;
 
