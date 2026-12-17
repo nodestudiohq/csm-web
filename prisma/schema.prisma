@@ -397,3 +397,14 @@ model MenuItem {
   @@index([parentId, sortOrder])
   @@map("menu_items")
 }
+
+model Podcast {
+  id        Int      @id @default(autoincrement())
+  title     String   @db.VarChar(200)
+  slug      String   @unique @db.VarChar(200)
+  youtubeId String   @map("youtube_id") @db.VarChar(11)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("podcasts")
+}

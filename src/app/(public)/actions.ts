@@ -104,7 +104,7 @@ export async function getData() {
         type: 'POST',
     } as const;
 
-    const [postRows, featuredRows, mostRows, categoryRows] = await Promise.all([
+    const [postRows, featuredRows, mostRows, categoryRows, podcastRows] = await Promise.all([
         prisma.post.findMany({
             where,
             select: postSelect,
@@ -144,6 +144,11 @@ export async function getData() {
                 name: 'asc',
             },
         }),
+        prisma.podcast.findMany({
+            orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+            take: 4,
+            select: { id: true, slug: true, title: true, youtubeId: true, createdAt: true, updatedAt: true },
+        }),
     ]);
 
     const postsOld = postRows.map(toArticle);
@@ -157,12 +162,17 @@ export async function getData() {
 
     const lead = postsOld[0] ?? undefined;
     const posts = postsOld.filter((item) => item.slug !== lead.slug);
-
+    const podcasts = podcastRows.map((p) => ({
+        ...p,
+        createdAt: p.createdAt.toISOString(),
+        updatedAt: p.updatedAt.toISOString(),
+    }));
     return {
         lead,
         posts,
         featured,
         mostReads,
         categories,
+        podcasts,
     };
 }

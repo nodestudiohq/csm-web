@@ -5,7 +5,7 @@ import type { Role } from '@/types/next-auth';
 export type AdminNavIcon =
     | 'dashboard'
     | 'posts'
-    | 'pages'
+    | 'podcast'
     | 'categories'
     | 'tags'
     | 'media'
@@ -29,11 +29,11 @@ const authorNav: AdminNavItem[] = [
 const editorNav: AdminNavItem[] = [
     { title: 'Dashboard', url: '/admin', icon: 'dashboard' },
     { title: 'Posts', url: '/admin/posts', icon: 'posts' },
-    // { title: 'Pages', url: '/admin/pages', icon: 'pages' },
+    { title: 'Podcasts', url: '/admin/podcasts', icon: 'podcast' },
     { title: 'Categories', url: '/admin/categories', icon: 'categories' },
     { title: 'Tags', url: '/admin/tags', icon: 'tags' },
     { title: 'Media', url: '/admin/media', icon: 'media' },
-    // { title: 'Comments', url: '/admin/comments', icon: 'comments' },
+    { title: 'Comments', url: '/admin/comments', icon: 'comments' },
     { title: 'Menu', url: '/admin/menu', icon: 'menu' },
 ];
 

@@ -14,6 +14,7 @@ import {
     LogOut,
     Menu,
     MessageSquare,
+    MicAudioLines,
     Settings,
     Tag,
     Users,
@@ -62,7 +63,7 @@ type AdminSidebarProps = {
 const icons = {
     dashboard: LayoutDashboard,
     posts: FileText,
-    pages: File,
+    podcast: MicAudioLines,
     categories: FolderTree,
     tags: Tag,
     media: ImageIcon,

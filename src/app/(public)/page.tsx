@@ -6,26 +6,19 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Clock, ArrowUpRight } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { PodcastSection } from '@/components/podcast-section';
+import { PodcastSection } from '@/components/public/podcast-section';
 import { getData } from './actions';
 import { Suspense } from 'react';
-import { Article } from '@/types/article.type';
 import ArticleHorizontal from '@/components/public/article-horizontal';
 import ArticleMeta from '@/components/public/article-meta';
 import ArticleThumbnail, { GRID } from '@/components/public/article-thumbnail';
 import { SectionHeading } from '@/components/public/section-heading';
 import ArticleCard from '@/components/public/article-card';
-
-// export const revalidate = 60; // ISR; also call revalidatePath('/') from your publish action
-
-const YOUTUBE_CHANNEL_URL = 'https://www.youtube.com/@cybersecuritymagazine'; // replace with the real channel
 
 export const metadata: Metadata = {
     title: { absolute: 'CyberSecurity Magazine | News, analysis and advisories' },
@@ -68,7 +61,7 @@ export default function HomePage() {
 }
 
 async function HomePageContent() {
-    const { lead, posts, featured, mostReads, categories } = await getData();
+    const { lead, posts, featured, mostReads, categories, podcasts } = await getData();
 
     return (
         <main>
@@ -132,21 +125,7 @@ async function HomePageContent() {
             {/* Latest */}
             {posts.length > 0 && (
                 <section aria-labelledby="latest-title" className="mx-auto max-w-7xl px-4 pt-16 sm:px-6">
-                    <div className="mb-6 flex items-end justify-between gap-4">
-                        <h2
-                            id="latest-title"
-                            className="text-2xl font-extrabold tracking-tight [font-family:var(--font-display)] md:text-3xl"
-                        >
-                            Latest articles
-                        </h2>
-                        <Link
-                            href="/latest"
-                            className="cm-fg-2 cm-hover-brand inline-flex items-center gap-1 text-sm font-medium"
-                        >
-                            All articles
-                            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                        </Link>
-                    </div>
+                    <SectionHeading title={'Latest articles'} href="/latest" linkText="All articles" />
                     <div className="grid gap-6 md:grid-cols-3">
                         {posts.map((a) => (
                             <ArticleCard key={a.slug} article={a} />
@@ -244,7 +223,7 @@ async function HomePageContent() {
             )}
 
             {/* Podcast (YouTube), 3 / 2 grid, sits above the newsletter */}
-            {/* <PodcastSection episodes={EPISODES} channelUrl={YOUTUBE_CHANNEL_URL} /> */}
+            <PodcastSection podcasts={podcasts} />
 
             {/* Newsletter (dark band in both themes) */}
             <section
