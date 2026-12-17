@@ -26,12 +26,16 @@ export async function getPodcastPage({
             orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
             skip: (safePage - 1) * pageSize,
             take: pageSize,
-            select: { id: true, slug: true, title: true, youtubeId: true, createdAt: true },
+            select: { id: true, slug: true, title: true, youtubeId: true, createdAt: true, updatedAt: true },
         }),
     ]);
 
     return {
-        podcasts: rows.map((p) => ({ ...p, createdAt: p.createdAt.toISOString() })),
+        podcasts: rows.map((p) => ({
+            ...p,
+            createdAt: p.createdAt.toISOString(),
+            updatedAt: p.updatedAt.toISOString(),
+        })),
         total,
         page: safePage,
         pageSize,
