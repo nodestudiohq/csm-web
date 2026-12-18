@@ -13,7 +13,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { PostsFilters } from './post-filters';
 import { PostsPagination } from './post-pagination';
 
-const PAGE_SIZE = 10;
+const PAGE_SIZE = 30;
 
 type SearchParams = Promise<{
     page?: string;
