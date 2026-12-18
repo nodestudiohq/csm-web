@@ -95,13 +95,13 @@ export async function getRecentArticles(excludePostId: number, take = 4): Promis
     });
 }
 
-export async function getAuthorArticleCount(userId: number): Promise<number> {
-    'use cache';
-    cacheLife('minutes');
-    cacheTag('articles');
+// export async function getAuthorArticleCount(userId: number): Promise<number> {
+//     'use cache';
+//     cacheLife('minutes');
+//     cacheTag('articles');
 
-    return prisma.postAuthor.count({ where: { userId, post: published } });
-}
+//     return prisma.postAuthor.count({ where: { userId, post: published } });
+// }
 
 /* ───────────────────────── Build-time slugs ───────────────────────── */
 

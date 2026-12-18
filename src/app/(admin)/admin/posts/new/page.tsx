@@ -5,6 +5,7 @@ import { requireRole } from '@/lib/auth/guards';
 
 import { PostForm } from '../post-form';
 import { loadFormOptions } from '../form-options';
+import { randomUUID } from 'node:crypto';
 
 export const metadata = { title: 'New post' };
 
@@ -42,6 +43,7 @@ async function NewPostFormLoader() {
 
     return (
         <PostForm
+            key={randomUUID()}
             appUrl={appUrl}
             currentUserId={Number(session.user.id)}
             categories={categories}
