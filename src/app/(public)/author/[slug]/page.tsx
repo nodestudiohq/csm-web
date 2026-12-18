@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Breadcrumbs } from '@/components/page-header';
-import { NewsletterBand } from '@/components/newsletter-band';
+import { NewsletterBand } from '@/components/public/newsletter-band';
 import ArticleCard from '@/components/public/article-card';
 import { Pagination } from '@/components/public/pagination';
 import { env } from '@/env';

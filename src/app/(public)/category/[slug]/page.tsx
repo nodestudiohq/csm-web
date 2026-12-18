@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { SectionHeading } from '@/components/public/section-heading';
 import { PageHeader } from '@/components/page-header';
-import { NewsletterBand } from '@/components/newsletter-band';
+import { NewsletterBand } from '@/components/public/newsletter-band';
 import ArticleCard from '@/components/public/article-card';
 import { Pagination } from '@/components/public/pagination';
 import { getArticlesByCategory, getTopic, getTopics } from './actions';

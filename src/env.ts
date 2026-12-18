@@ -75,6 +75,9 @@ const envSchema = z
         S3_PUBLIC_URL: url('S3_PUBLIC_URL'),
         // Only for S3-compatible services. Leave unset for AWS.
         S3_ENDPOINT: z.preprocess(emptyToUndefined, url('S3_ENDPOINT')),
+        // Mailchimp. The API key ends with the data center, e.g. "...-us21".
+        MAILCHIMP_API_KEY: str('MAILCHIMP_API_KEY'),
+        MAILCHIMP_LIST_ID: str('MAILCHIMP_LIST_ID'),
     })
     .superRefine((env, ctx) => {
         // Cross-field rules that a single field can't express.

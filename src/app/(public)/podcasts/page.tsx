@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { Mic, Play } from 'lucide-react';
 import { PageHeader } from '@/components/page-header';
-import { NewsletterBand } from '@/components/newsletter-band';
+import { NewsletterBand } from '@/components/public/newsletter-band';
 import { Pagination } from '@/components/public/pagination';
 import { parsePage } from '@/lib/article/helper';
 import { youtubeThumb, youtubeWatch } from '@/lib/youtube';

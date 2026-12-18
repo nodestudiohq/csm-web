@@ -10,7 +10,7 @@ import { Clock, Mail } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Breadcrumbs } from '@/components/page-header';
-import { NewsletterWidget } from '@/components/newsletter-widget';
+import { NewsletterWidget } from '@/components/public/newsletter-widget';
 import {
     getArticle,
     getAuthorArticleCounts,
