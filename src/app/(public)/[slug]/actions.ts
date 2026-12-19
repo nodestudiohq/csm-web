@@ -95,31 +95,9 @@ export async function getRecentArticles(excludePostId: number, take = 4): Promis
     });
 }
 
-// export async function getAuthorArticleCount(userId: number): Promise<number> {
-//     'use cache';
-//     cacheLife('minutes');
-//     cacheTag('articles');
-
-//     return prisma.postAuthor.count({ where: { userId, post: published } });
-// }
-
 /* ───────────────────────── Build-time slugs ───────────────────────── */
 
 export async function getPublishedSlugs(): Promise<string[]> {
     const rows = await prisma.post.findMany({ where: published, select: { slug: true } });
     return rows.map((r) => r.slug);
-}
-
-export async function getAuthorArticleCounts(userIds: number[]): Promise<Record<number, number>> {
-    'use cache';
-    cacheLife('minutes');
-    cacheTag('articles');
-
-    if (userIds.length === 0) return {};
-    const rows = await prisma.postAuthor.groupBy({
-        by: ['userId'],
-        where: { userId: { in: userIds }, post: published },
-        _count: { _all: true },
-    });
-    return Object.fromEntries(rows.map((r) => [r.userId, r._count._all]));
 }

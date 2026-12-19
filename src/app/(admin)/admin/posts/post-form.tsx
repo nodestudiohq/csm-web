@@ -3,8 +3,7 @@
 import { useActionState, useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ChevronDownIcon, Plus } from 'lucide-react';
-import { format } from 'date-fns';
+import { ChevronDownIcon, Plus, Search } from 'lucide-react';
 import { toast } from 'sonner';
 import { CategoryFormDialog } from '@/app/(admin)/admin/categories/category-form-dialog';
 import { UserFormDialog } from '@/app/(admin)/admin/users/user-form-dialog';
@@ -151,6 +150,29 @@ function AddButton({ onClick }: { onClick: () => void }) {
     );
 }
 
+const matches = (name: string, query: string) => name.toLowerCase().includes(query.trim().toLowerCase());
+
+function ListSearch({ value, onChange, label }: { value: string; onChange: (v: string) => void; label: string }) {
+    return (
+        <div className="relative">
+            <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
+            <Input
+                type="search"
+                value={value}
+                onChange={(e) => onChange(e.target.value)}
+                // Enter inside a form would submit the whole post
+                onKeyDown={(e) => {
+                    if (e.key === 'Enter') e.preventDefault();
+                }}
+                placeholder={label}
+                aria-label={label}
+                autoComplete="off"
+                className="h-8 pl-8 text-sm"
+            />
+        </div>
+    );
+}
+
 function Field({
     label,
     htmlFor,
@@ -208,7 +230,15 @@ export function PostForm({
     const [categoryDialogOpen, setCategoryDialogOpen] = useState(false);
     const [tagDialogOpen, setTagDialogOpen] = useState(false);
     const [userDialogOpen, setUserDialogOpen] = useState(false);
-    const router = useRouter();
+
+    const [categoryQuery, setCategoryQuery] = useState('');
+    const [tagQuery, setTagQuery] = useState('');
+    const [authorQuery, setAuthorQuery] = useState('');
+
+    const visibleCategories = categories.filter((c) => matches(c.name, categoryQuery));
+    const visibleTags = tags.filter((t) => matches(t.name, tagQuery));
+    const visibleUsers = users.filter((u) => matches(u.name, authorQuery));
+
     const [v, setV] = useState<Values>(() => initialValues(post, currentUserId));
 
     function set<K extends keyof Values>(key: K, value: Values[K]) {
@@ -610,24 +640,37 @@ export function PostForm({
                         {categories.length === 0 ? (
                             <p className="text-sm text-muted-foreground">No categories yet.</p>
                         ) : (
-                            <div className="max-h-56 space-y-2 overflow-y-auto">
-                                {categories.map((c) => (
-                                    <div
-                                        key={c.id}
-                                        className="flex items-center gap-2"
-                                        style={{ paddingLeft: c.depth * 16 }}
-                                    >
-                                        <Checkbox
-                                            id={`cat-${c.id}`}
-                                            checked={v.categoryIds.includes(c.id)}
-                                            onCheckedChange={() => set('categoryIds', toggleId(v.categoryIds, c.id))}
-                                        />
-                                        <Label htmlFor={`cat-${c.id}`} className="font-normal">
-                                            {c.name}
-                                        </Label>
-                                    </div>
-                                ))}
-                            </div>
+                            <>
+                                <ListSearch
+                                    value={categoryQuery}
+                                    onChange={setCategoryQuery}
+                                    label="Search categories"
+                                />
+                                <div className="max-h-56 space-y-2 overflow-y-auto">
+                                    {visibleCategories.length === 0 && (
+                                        <p className="text-sm text-muted-foreground">No matching categories.</p>
+                                    )}
+                                    {visibleCategories.map((c) => (
+                                        <div
+                                            key={c.id}
+                                            className="flex items-center gap-2"
+                                            // while searching, a match can appear without its parent, so drop the indent
+                                            style={{ paddingLeft: categoryQuery.trim() ? 0 : c.depth * 16 }}
+                                        >
+                                            <Checkbox
+                                                id={`cat-${c.id}`}
+                                                checked={v.categoryIds.includes(c.id)}
+                                                onCheckedChange={() =>
+                                                    set('categoryIds', toggleId(v.categoryIds, c.id))
+                                                }
+                                            />
+                                            <Label htmlFor={`cat-${c.id}`} className="font-normal">
+                                                {c.name}
+                                            </Label>
+                                        </div>
+                                    ))}
+                                </div>
+                            </>
                         )}
                         {err('categoryIds') && <p className="text-xs text-destructive">{err('categoryIds')}</p>}
                     </Panel>
@@ -639,28 +682,38 @@ export function PostForm({
                         {tags.length === 0 ? (
                             <p className="text-sm text-muted-foreground">No tags yet.</p>
                         ) : (
-                            <div className="max-h-56 space-y-2 overflow-y-auto">
-                                {tags.map((c) => (
-                                    <div key={c.id} className="flex items-center gap-2">
-                                        <Checkbox
-                                            id={`tag-${c.id}`}
-                                            checked={v.tagIds.includes(c.id)}
-                                            onCheckedChange={() => set('tagIds', toggleId(v.tagIds, c.id))}
-                                        />
-                                        <Label htmlFor={`cat-${c.id}`} className="font-normal">
-                                            {c.name}
-                                        </Label>
-                                    </div>
-                                ))}
-                            </div>
+                            <>
+                                <ListSearch value={tagQuery} onChange={setTagQuery} label="Search tags" />
+                                <div className="max-h-56 space-y-2 overflow-y-auto">
+                                    {visibleTags.length === 0 && (
+                                        <p className="text-sm text-muted-foreground">No matching tags.</p>
+                                    )}
+                                    {visibleTags.map((t) => (
+                                        <div key={t.id} className="flex items-center gap-2">
+                                            <Checkbox
+                                                id={`tag-${t.id}`}
+                                                checked={v.tagIds.includes(t.id)}
+                                                onCheckedChange={() => set('tagIds', toggleId(v.tagIds, t.id))}
+                                            />
+                                            <Label htmlFor={`tag-${t.id}`} className="font-normal">
+                                                {t.name}
+                                            </Label>
+                                        </div>
+                                    ))}
+                                </div>
+                            </>
                         )}
                         {err('tagIds') && <p className="text-xs text-destructive">{err('tagIds')}</p>}
                     </Panel>
 
                     <Panel title="Authors" action={<AddButton onClick={() => setUserDialogOpen(true)} />}>
+                        <ListSearch value={authorQuery} onChange={setAuthorQuery} label="Search authors" />
                         <div className="max-h-48 space-y-2 overflow-y-auto">
-                            {users.map((u) => {
-                                const position = v.authorIds.indexOf(u.id);
+                            {visibleUsers.length === 0 && (
+                                <p className="text-sm text-muted-foreground">No matching authors.</p>
+                            )}
+                            {visibleUsers.map((u) => {
+                                const position = v.authorIds.indexOf(u.id); // position comes from the full selection, not the filtered list
                                 return (
                                     <div key={u.id} className="flex items-center gap-2">
                                         <Checkbox

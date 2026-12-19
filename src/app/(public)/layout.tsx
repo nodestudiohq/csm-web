@@ -43,8 +43,8 @@ const TOPICS = [
 ];
 
 const LANGS = [
-    { label: 'EN', name: 'English', href: 'https://domain.com', lang: 'en' },
-    { label: 'JA', name: '日本語', href: 'https://ja.domain.com', lang: 'ja' },
+    { label: 'EN', name: 'English', href: 'https://cybersecurity-magazine.com', lang: 'en' },
+    { label: 'JA', name: '日本語', href: 'https://ja.cybersecurity-magazine.com/', lang: 'ja' },
 ];
 
 // The strip and the footer stay dark in both themes, like a masthead.
@@ -143,18 +143,18 @@ function SiteFooter() {
                 <div>
                     <p className="font-semibold text-white">Topics</p>
                     <ul className="mt-3 space-y-2">
-                        {TOPICS.slice(0, 4).map((t) => (
+                        {/* {TOPICS.slice(0, 4).map((t) => (
                             <li key={t.slug}>
                                 <Link href={`/category/${t.slug}`} className="hover:text-white">
                                     {t.name}
                                 </Link>
                             </li>
-                        ))}
+                        ))} */}
                     </ul>
                 </div>
                 <div>
                     <p className="font-semibold text-white">Magazine</p>
-                    <ul className="mt-3 space-y-2">
+                    {/* <ul className="mt-3 space-y-2">
                         <li>
                             <Link href="/about" className="hover:text-white">
                                 About
@@ -175,7 +175,7 @@ function SiteFooter() {
                                 Newsletter
                             </Link>
                         </li>
-                    </ul>
+                    </ul> */}
                 </div>
                 <div>
                     <p className="font-semibold text-white">Read in</p>

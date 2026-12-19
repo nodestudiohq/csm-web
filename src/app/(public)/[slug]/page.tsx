@@ -11,17 +11,12 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Breadcrumbs } from '@/components/page-header';
 import { NewsletterWidget } from '@/components/public/newsletter-widget';
-import {
-    getArticle,
-    getAuthorArticleCounts,
-    getRecentArticles,
-    getRelatedArticles,
-    type ArticleSummary,
-} from './actions';
+import { getArticle, getRecentArticles, getRelatedArticles, type ArticleSummary } from './actions';
 import { GRID, coverFor, fmtDate, initials } from '@/lib/ui';
 import { env } from '@/env';
 import { connection } from 'next/server';
 import { SectionHeading } from '@/components/public/section-heading';
+import { CommentsSection } from './comments-section';
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -161,14 +156,13 @@ async function ArticlePageContent({ params }: Props) {
     const publishedAt = article.createdAt.toISOString();
     const updatedAt = article.updatedAt.toISOString();
 
-    const [related, recent, authorCounts] = await Promise.all([
+    const [related, recent] = await Promise.all([
         getRelatedArticles(
             article.id,
             article.categories.map((c) => c.category.id),
             3
         ),
         getRecentArticles(article.id, 4),
-        getAuthorArticleCounts(article.authors.map((a) => a.user.id)),
     ]);
 
     const url = `${env.APP_URL}/${article.slug}`;
@@ -356,7 +350,6 @@ async function ArticlePageContent({ params }: Props) {
                             {article.authors.length > 0 && (
                                 <div className="mt-8 mb-8 space-y-4">
                                     {article.authors.map(({ user }) => {
-                                        const count = authorCounts[user.id] ?? 0;
                                         return (
                                             <div
                                                 key={user.id}
@@ -389,8 +382,7 @@ async function ArticlePageContent({ params }: Props) {
                                                         href={`/author/${user.slug}`}
                                                         className="cm-brand-text mt-3 inline-block text-sm font-semibold hover:underline"
                                                     >
-                                                        Read {count} {count === 1 ? 'article' : 'articles'} by{' '}
-                                                        {user.name.split(' ')[0]}
+                                                        Read more articles by {user.name.split(' ')[0]}
                                                     </Link>
                                                 </div>
                                             </div>
@@ -398,6 +390,12 @@ async function ArticlePageContent({ params }: Props) {
                                     })}
                                 </div>
                             )}
+                            {/* Here Comments goes  */}
+                            <div className="mt-12">
+                                <Suspense fallback={<div className="h-48 animate-pulse rounded-2xl bg-muted/40" />}>
+                                    <CommentsSection postId={article.id} />
+                                </Suspense>
+                            </div>
                         </div>
                     </article>
 
