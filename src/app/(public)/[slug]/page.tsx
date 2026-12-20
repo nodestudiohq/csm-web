@@ -11,12 +11,14 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Breadcrumbs } from '@/components/page-header';
 import { NewsletterWidget } from '@/components/public/newsletter-widget';
-import { getArticle, getRecentArticles, getRelatedArticles, type ArticleSummary } from './actions';
+import { getArticle, getRecentArticles, getRelatedArticles, incrementViewCount, type ArticleSummary } from './actions';
 import { GRID, coverFor, fmtDate, initials } from '@/lib/ui';
 import { env } from '@/env';
-import { connection } from 'next/server';
+import { after, connection } from 'next/server';
 import { SectionHeading } from '@/components/public/section-heading';
 import { CommentsSection } from './comments-section';
+import { headers } from 'next/headers';
+import { isbot } from 'isbot';
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -41,6 +43,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
     const a = await getArticle(slug);
     if (!a) return {};
+    if (a.status !== 'PUBLISHED') return { robots: { index: false, follow: false } };
 
     const title = a.metaTitle ?? a.title;
     const description = a.metaDescription ?? a.summary ?? a.title;
@@ -150,6 +153,11 @@ async function ArticlePageContent({ params }: Props) {
 
     const article = await getArticle(slug);
     if (!article) notFound();
+
+    const h = await headers();
+    if (article.status === 'PUBLISHED' && !isbot(h.get('user-agent') ?? '')) {
+        after(() => incrementViewCount(article.slug));
+    }
 
     const category = article.categories[0]?.category; // first category (schema has no isPrimary flag yet)
     const lead = article.authors[0]?.user;
@@ -391,11 +399,13 @@ async function ArticlePageContent({ params }: Props) {
                                 </div>
                             )}
                             {/* Here Comments goes  */}
-                            <div className="mt-12">
-                                <Suspense fallback={<div className="h-48 animate-pulse rounded-2xl bg-muted/40" />}>
-                                    <CommentsSection postId={article.id} />
-                                </Suspense>
-                            </div>
+                            {article.allowComments && (
+                                <div className="mt-12">
+                                    <Suspense fallback={<div className="h-48 animate-pulse rounded-2xl bg-muted/40" />}>
+                                        <CommentsSection postId={article.id} />
+                                    </Suspense>
+                                </div>
+                            )}
                         </div>
                     </article>
 

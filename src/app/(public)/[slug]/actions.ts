@@ -1,4 +1,3 @@
-// lib/articles.ts  (no 'use server': these are plain data readers, not server actions)
 import { cacheLife, cacheTag } from 'next/cache';
 import type { Prisma } from '@/generated/prisma/client';
 import { prisma } from '@/lib/prisma';
@@ -19,6 +18,7 @@ const articleArgs = {
         metaDescription: true,
         noIndex: true,
         status: true,
+        allowComments: true,
         createdAt: true,
         updatedAt: true,
         image: { select: { url: true, alt: true, width: true, height: true } },
@@ -47,10 +47,21 @@ export async function getArticle(slug: string): Promise<Article | null> {
     'use cache';
     cacheLife('minutes');
     cacheTag('articles', `article:${slug}`);
-
     return prisma.post.findFirst({ where: { slug }, ...articleArgs });
 }
 
+// Not cached, no tag revalidation. updateMany never throws on a missing row,
+// and the published filter keeps drafts out of the count.
+export async function incrementViewCount(slug: string): Promise<void> {
+    try {
+        await prisma.post.updateMany({
+            where: { slug, ...published },
+            data: { viewCount: { increment: 1 } },
+        });
+    } catch (err) {
+        console.error('[views]', err);
+    }
+}
 /* ───────────────────────── Lightweight cards ───────────────────────── */
 
 const summaryArgs = {
