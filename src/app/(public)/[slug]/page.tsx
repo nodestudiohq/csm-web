@@ -320,7 +320,11 @@ async function ArticlePageContent({ params }: Props) {
                                     [&_ol]:mt-5 [&_ol]:list-decimal [&_ol]:space-y-2 [&_ol]:pl-6
                                     [&_p]:mt-5
                                     [&_pre]:mt-5 [&_pre]:overflow-x-auto [&_pre]:rounded-lg [&_pre]:p-4 [&_pre]:text-base
-                                    [&_ul]:mt-5 [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-6"
+                                    [&_ul]:mt-5 [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-6
+                                    [&_table]:mt-6 [&_table]:block [&_table]:w-full [&_table]:overflow-x-auto [&_table]:border-collapse [&_table]:text-base
+                                    [&_th]:border [&_th]:bg-black/5 [&_th]:px-3 [&_th]:py-2 [&_th]:text-left [&_th]:font-semibold
+                                    [&_td]:border [&_td]:px-3 [&_td]:py-2 [&_td]:text-left [&_td]:align-top
+                                    [&_td_p]:mt-0 [&_th_p]:mt-0"
                                 dangerouslySetInnerHTML={{ __html: html }}
                             />
 

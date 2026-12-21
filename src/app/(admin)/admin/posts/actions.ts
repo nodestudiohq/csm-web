@@ -36,11 +36,26 @@ const HTML_OPTIONS: sanitizeHtml.IOptions = {
         'a',
         'img',
         'hr',
+        // tables
+        'table',
+        'thead',
+        'tbody',
+        'tfoot',
+        'tr',
+        'th',
+        'td',
+        'caption',
+        'colgroup',
+        'col',
     ],
     allowedAttributes: {
         a: ['href', 'target', 'rel'],
         // `style` is needed for the centered-image style the editor adds; see allowedStyles below
         img: ['src', 'alt', 'width', 'height', 'style'],
+        th: ['colspan', 'rowspan', 'colwidth'],
+        td: ['colspan', 'rowspan', 'colwidth'],
+        col: ['span'],
+        colgroup: ['span'],
     },
     // Only the exact declarations the editor writes on images survive; any other CSS is dropped
     allowedStyles: {

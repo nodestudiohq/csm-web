@@ -6,6 +6,7 @@ import StarterKit from '@tiptap/starter-kit';
 import Image from '@tiptap/extension-image';
 import Subscript from '@tiptap/extension-subscript';
 import Superscript from '@tiptap/extension-superscript';
+import { Table, TableCell, TableHeader, TableRow } from '@tiptap/extension-table';
 import {
     Bold,
     Heading2,
@@ -21,6 +22,8 @@ import {
     Strikethrough,
     Subscript as SubscriptIcon,
     Superscript as SuperscriptIcon,
+    Table2,
+    Trash2,
     Underline as UnderlineIcon,
     Undo2,
 } from 'lucide-react';
@@ -42,6 +45,11 @@ const EDITOR_CLASS = [
     '[&_a]:text-primary [&_a]:underline',
     '[&_img]:my-3 [&_img]:max-w-full [&_img]:rounded-md',
     '[&_img.ProseMirror-selectednode]:ring-2 [&_img.ProseMirror-selectednode]:ring-primary',
+    '[&_table]:my-3 [&_table]:w-full [&_table]:table-fixed [&_table]:border-collapse',
+    '[&_th]:border [&_th]:bg-muted [&_th]:px-2 [&_th]:py-1.5 [&_th]:text-left [&_th]:align-top [&_th]:font-semibold',
+    '[&_td]:border [&_td]:px-2 [&_td]:py-1.5 [&_td]:align-top',
+    '[&_th_p]:my-0 [&_td_p]:my-0',
+    '[&_.selectedCell]:bg-primary/15',
 ].join(' ');
 
 // Defined once at module level so the extension is not recreated on every render.
@@ -58,7 +66,8 @@ const IMAGE_MAX_WIDTH = 360;
 type Mode = 'visual' | 'code';
 
 // Tiptap serialises to one long line; add line breaks between blocks so the code view is editable
-const formatHtml = (html: string) => html.replace(/<\/(p|h[2-4]|blockquote|pre|ul|ol|li)>(?!\n)/g, '</$1>\n').trim();
+const formatHtml = (html: string) =>
+    html.replace(/<\/(p|h[2-4]|blockquote|pre|ul|ol|li|table|thead|tbody|tr|th|td)>(?!\n)/g, '</$1>\n').trim();
 
 function ModeButton({
     active,
@@ -113,6 +122,21 @@ function ToolbarButton({
     );
 }
 
+function TableAction({ label, disabled, onClick }: { label: string; disabled?: boolean; onClick: () => void }) {
+    return (
+        <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="h-7 px-2 text-xs"
+            disabled={disabled}
+            onClick={onClick}
+        >
+            {label}
+        </Button>
+    );
+}
+
 function setLink(editor: Editor) {
     const previous = editor.getAttributes('link').href as string | undefined;
     const url = window.prompt('Link URL', previous ?? 'https://');
@@ -151,6 +175,11 @@ export function HtmlEditor({
             CenteredImage,
             Subscript,
             Superscript,
+            // resizable off: saved HTML has no <colgroup> or inline widths
+            Table.configure({ resizable: false }),
+            TableRow,
+            TableHeader,
+            TableCell,
         ],
         content: value,
         editorProps: { attributes: { class: EDITOR_CLASS } },
@@ -185,8 +214,6 @@ export function HtmlEditor({
         setError(null);
 
         // Never upscale: cap the display width, or use the original width if it's smaller.
-        // Height keeps the original aspect ratio so the page doesn't jump while the image loads
-        // (the inline style `height:auto` still lets the browser scale it responsively).
         const width = picked.width ? Math.min(picked.width, IMAGE_MAX_WIDTH) : IMAGE_MAX_WIDTH;
         const height = picked.width && picked.height ? Math.round((picked.height / picked.width) * width) : null;
 
@@ -217,149 +244,207 @@ export function HtmlEditor({
                 invalid && 'border-destructive'
             )}
         >
-            <div
-                className={cn(
-                    'sticky z-10 flex flex-wrap items-center gap-0.5 rounded-t-md border-b bg-background p-1',
-                    stickyTop
-                )}
-            >
-                {mode === 'visual' ? (
-                    <>
-                        <ToolbarButton
-                            label="Bold"
-                            active={editor.isActive('bold')}
-                            onClick={() => editor.chain().focus().toggleBold().run()}
-                        >
-                            <Bold className="size-4" />
-                        </ToolbarButton>
-                        <ToolbarButton
-                            label="Italic"
-                            active={editor.isActive('italic')}
-                            onClick={() => editor.chain().focus().toggleItalic().run()}
-                        >
-                            <Italic className="size-4" />
-                        </ToolbarButton>
-                        <ToolbarButton
-                            label="Underline"
-                            active={editor.isActive('underline')}
-                            onClick={() => editor.chain().focus().toggleUnderline().run()}
-                        >
-                            <UnderlineIcon className="size-4" />
-                        </ToolbarButton>
-                        <ToolbarButton
-                            label="Strikethrough"
-                            active={editor.isActive('strike')}
-                            onClick={() => editor.chain().focus().toggleStrike().run()}
-                        >
-                            <Strikethrough className="size-4" />
-                        </ToolbarButton>
+            <div className={cn('sticky z-10 rounded-t-md border-b bg-background', stickyTop)}>
+                <div className="flex flex-wrap items-center gap-0.5 p-1">
+                    {mode === 'visual' ? (
+                        <>
+                            <ToolbarButton
+                                label="Bold"
+                                active={editor.isActive('bold')}
+                                onClick={() => editor.chain().focus().toggleBold().run()}
+                            >
+                                <Bold className="size-4" />
+                            </ToolbarButton>
+                            <ToolbarButton
+                                label="Italic"
+                                active={editor.isActive('italic')}
+                                onClick={() => editor.chain().focus().toggleItalic().run()}
+                            >
+                                <Italic className="size-4" />
+                            </ToolbarButton>
+                            <ToolbarButton
+                                label="Underline"
+                                active={editor.isActive('underline')}
+                                onClick={() => editor.chain().focus().toggleUnderline().run()}
+                            >
+                                <UnderlineIcon className="size-4" />
+                            </ToolbarButton>
+                            <ToolbarButton
+                                label="Strikethrough"
+                                active={editor.isActive('strike')}
+                                onClick={() => editor.chain().focus().toggleStrike().run()}
+                            >
+                                <Strikethrough className="size-4" />
+                            </ToolbarButton>
 
-                        <span className="mx-1 h-5 w-px bg-border" />
+                            <span className="mx-1 h-5 w-px bg-border" />
 
-                        <ToolbarButton
-                            label="Heading 2"
-                            active={editor.isActive('heading', { level: 2 })}
-                            onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
-                        >
-                            <Heading2 className="size-4" />
-                        </ToolbarButton>
-                        <ToolbarButton
-                            label="Heading 3"
-                            active={editor.isActive('heading', { level: 3 })}
-                            onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}
-                        >
-                            <Heading3 className="size-4" />
-                        </ToolbarButton>
+                            <ToolbarButton
+                                label="Heading 2"
+                                active={editor.isActive('heading', { level: 2 })}
+                                onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
+                            >
+                                <Heading2 className="size-4" />
+                            </ToolbarButton>
+                            <ToolbarButton
+                                label="Heading 3"
+                                active={editor.isActive('heading', { level: 3 })}
+                                onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}
+                            >
+                                <Heading3 className="size-4" />
+                            </ToolbarButton>
 
-                        <span className="mx-1 h-5 w-px bg-border" />
+                            <span className="mx-1 h-5 w-px bg-border" />
 
-                        <ToolbarButton
-                            label="Subscript"
-                            active={editor.isActive('subscript')}
-                            onClick={() => editor.chain().focus().toggleSubscript().run()}
-                        >
-                            <SubscriptIcon className="size-4" />
-                        </ToolbarButton>
-                        <ToolbarButton
-                            label="Superscript"
-                            active={editor.isActive('superscript')}
-                            onClick={() => editor.chain().focus().toggleSuperscript().run()}
-                        >
-                            <SuperscriptIcon className="size-4" />
-                        </ToolbarButton>
+                            <ToolbarButton
+                                label="Subscript"
+                                active={editor.isActive('subscript')}
+                                onClick={() => editor.chain().focus().toggleSubscript().run()}
+                            >
+                                <SubscriptIcon className="size-4" />
+                            </ToolbarButton>
+                            <ToolbarButton
+                                label="Superscript"
+                                active={editor.isActive('superscript')}
+                                onClick={() => editor.chain().focus().toggleSuperscript().run()}
+                            >
+                                <SuperscriptIcon className="size-4" />
+                            </ToolbarButton>
 
-                        <span className="mx-1 h-5 w-px bg-border" />
+                            <span className="mx-1 h-5 w-px bg-border" />
 
-                        <ToolbarButton
-                            label="Bullet list"
-                            active={editor.isActive('bulletList')}
-                            onClick={() => editor.chain().focus().toggleBulletList().run()}
-                        >
-                            <List className="size-4" />
-                        </ToolbarButton>
-                        <ToolbarButton
-                            label="Numbered list"
-                            active={editor.isActive('orderedList')}
-                            onClick={() => editor.chain().focus().toggleOrderedList().run()}
-                        >
-                            <ListOrdered className="size-4" />
-                        </ToolbarButton>
-                        <ToolbarButton
-                            label="Quote"
-                            active={editor.isActive('blockquote')}
-                            onClick={() => editor.chain().focus().toggleBlockquote().run()}
-                        >
-                            <Quote className="size-4" />
-                        </ToolbarButton>
-                        <ToolbarButton
-                            label="Code block"
-                            active={editor.isActive('codeBlock')}
-                            onClick={() => editor.chain().focus().toggleCodeBlock().run()}
-                        >
-                            <SquareCode className="size-4" />
-                        </ToolbarButton>
+                            <ToolbarButton
+                                label="Bullet list"
+                                active={editor.isActive('bulletList')}
+                                onClick={() => editor.chain().focus().toggleBulletList().run()}
+                            >
+                                <List className="size-4" />
+                            </ToolbarButton>
+                            <ToolbarButton
+                                label="Numbered list"
+                                active={editor.isActive('orderedList')}
+                                onClick={() => editor.chain().focus().toggleOrderedList().run()}
+                            >
+                                <ListOrdered className="size-4" />
+                            </ToolbarButton>
+                            <ToolbarButton
+                                label="Quote"
+                                active={editor.isActive('blockquote')}
+                                onClick={() => editor.chain().focus().toggleBlockquote().run()}
+                            >
+                                <Quote className="size-4" />
+                            </ToolbarButton>
+                            <ToolbarButton
+                                label="Code block"
+                                active={editor.isActive('codeBlock')}
+                                onClick={() => editor.chain().focus().toggleCodeBlock().run()}
+                            >
+                                <SquareCode className="size-4" />
+                            </ToolbarButton>
 
-                        <span className="mx-1 h-5 w-px bg-border" />
+                            <span className="mx-1 h-5 w-px bg-border" />
 
-                        <ToolbarButton label="Link" active={editor.isActive('link')} onClick={() => setLink(editor)}>
-                            <LinkIcon className="size-4" />
-                        </ToolbarButton>
-                        <ToolbarButton label="Insert image" onClick={() => setPickerOpen(true)}>
-                            <ImagePlus className="size-4" />
-                        </ToolbarButton>
+                            <ToolbarButton
+                                label="Link"
+                                active={editor.isActive('link')}
+                                onClick={() => setLink(editor)}
+                            >
+                                <LinkIcon className="size-4" />
+                            </ToolbarButton>
+                            <ToolbarButton label="Insert image" onClick={() => setPickerOpen(true)}>
+                                <ImagePlus className="size-4" />
+                            </ToolbarButton>
+                            <ToolbarButton
+                                label="Insert table"
+                                active={editor.isActive('table')}
+                                disabled={editor.isActive('table')}
+                                onClick={() =>
+                                    editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()
+                                }
+                            >
+                                <Table2 className="size-4" />
+                            </ToolbarButton>
 
-                        <span className="mx-1 h-5 w-px bg-border" />
+                            <span className="mx-1 h-5 w-px bg-border" />
 
-                        <ToolbarButton
-                            label="Undo"
-                            disabled={!editor.can().undo()}
-                            onClick={() => editor.chain().focus().undo().run()}
-                        >
-                            <Undo2 className="size-4" />
-                        </ToolbarButton>
-                        <ToolbarButton
-                            label="Redo"
-                            disabled={!editor.can().redo()}
-                            onClick={() => editor.chain().focus().redo().run()}
-                        >
-                            <Redo2 className="size-4" />
-                        </ToolbarButton>
-                    </>
-                ) : (
-                    <span className="px-2 text-xs text-muted-foreground">
-                        Editing raw HTML. Tags the editor doesn&apos;t support are removed when you switch back to
-                        Visual.
-                    </span>
-                )}
+                            <ToolbarButton
+                                label="Undo"
+                                disabled={!editor.can().undo()}
+                                onClick={() => editor.chain().focus().undo().run()}
+                            >
+                                <Undo2 className="size-4" />
+                            </ToolbarButton>
+                            <ToolbarButton
+                                label="Redo"
+                                disabled={!editor.can().redo()}
+                                onClick={() => editor.chain().focus().redo().run()}
+                            >
+                                <Redo2 className="size-4" />
+                            </ToolbarButton>
+                        </>
+                    ) : (
+                        <span className="px-2 text-xs text-muted-foreground">
+                            Editing raw HTML. Tags the editor doesn&apos;t support are removed when you switch back to
+                            Visual.
+                        </span>
+                    )}
 
-                <div className="ml-auto flex gap-0.5">
-                    <ModeButton active={mode === 'visual'} onClick={() => switchMode('visual')}>
-                        Visual
-                    </ModeButton>
-                    <ModeButton active={mode === 'code'} onClick={() => switchMode('code')}>
-                        HTML
-                    </ModeButton>
+                    <div className="ml-auto flex gap-0.5">
+                        <ModeButton active={mode === 'visual'} onClick={() => switchMode('visual')}>
+                            Visual
+                        </ModeButton>
+                        <ModeButton active={mode === 'code'} onClick={() => switchMode('code')}>
+                            HTML
+                        </ModeButton>
+                    </div>
                 </div>
+
+                {/* Table controls: only while the cursor is inside a table */}
+                {mode === 'visual' && editor.isActive('table') && (
+                    <div className="flex flex-wrap items-center gap-1 border-t bg-muted/40 px-2 py-1">
+                        <span className="mr-1 text-xs font-medium text-muted-foreground">Table</span>
+                        <TableAction label="Row above" onClick={() => editor.chain().focus().addRowBefore().run()} />
+                        <TableAction label="Row below" onClick={() => editor.chain().focus().addRowAfter().run()} />
+                        <TableAction label="Col left" onClick={() => editor.chain().focus().addColumnBefore().run()} />
+                        <TableAction label="Col right" onClick={() => editor.chain().focus().addColumnAfter().run()} />
+
+                        <span className="mx-1 h-5 w-px bg-border" />
+
+                        <TableAction
+                            label="Delete row"
+                            disabled={!editor.can().deleteRow()}
+                            onClick={() => editor.chain().focus().deleteRow().run()}
+                        />
+                        <TableAction
+                            label="Delete col"
+                            disabled={!editor.can().deleteColumn()}
+                            onClick={() => editor.chain().focus().deleteColumn().run()}
+                        />
+
+                        <span className="mx-1 h-5 w-px bg-border" />
+
+                        <TableAction
+                            label="Header row"
+                            onClick={() => editor.chain().focus().toggleHeaderRow().run()}
+                        />
+                        <TableAction
+                            label="Merge / split"
+                            disabled={!editor.can().mergeOrSplit()}
+                            onClick={() => editor.chain().focus().mergeOrSplit().run()}
+                        />
+
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            className="ml-auto h-7 text-destructive hover:text-destructive"
+                            onClick={() => editor.chain().focus().deleteTable().run()}
+                        >
+                            <Trash2 className="size-3.5" />
+                            Delete table
+                        </Button>
+                    </div>
+                )}
             </div>
 
             {/* Kept mounted (just hidden) so undo history and the editor instance survive mode switches */}
