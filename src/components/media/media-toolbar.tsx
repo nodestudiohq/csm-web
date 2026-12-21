@@ -24,7 +24,7 @@ export function MediaToolbar({ q, type }: { q: string; type: MediaFilter }) {
         if (nextQ) params.set('q', nextQ);
         if (nextType !== 'all') params.set('type', nextType);
         const qs = params.toString();
-        startTransition(() => router.replace(qs ?? `/admin/media?${qs}`)); // also resets to page 1
+        startTransition(() => router.replace(`/admin/media?${qs}`)); // also resets to page 1
     }
 
     // Search as you type, after a short pause

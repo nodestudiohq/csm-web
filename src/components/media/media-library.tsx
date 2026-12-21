@@ -34,7 +34,7 @@ export async function MediaLibrary({ searchParams }: { searchParams: MediaSearch
         if (type !== 'all') params.set('type', type);
         if (p > 1) params.set('page', String(p));
         const qs = params.toString();
-        return qs ?? `/admin/media?${qs}`;
+        return `/admin/media?${qs}`;
     };
 
     // Page number past the end (e.g. after deleting the last item on a page)
