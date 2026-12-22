@@ -77,11 +77,12 @@ model User {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  photo       Media?       @relation(fields: [photoId], references: [id])
-  posts       Post[]
-  revisions   Revision[]
-  audits      Audit[]
-  postAuthors PostAuthor[]
+  photo         Media?       @relation(fields: [photoId], references: [id])
+  posts         Post[]
+  revisions     Revision[]
+  audits        Audit[]
+  postAuthors   PostAuthor[]
+  uploadedMedia Media[]      @relation("MediaUploader")
 
   @@map("users")
 }
@@ -311,6 +312,9 @@ model Comment {
 
 model Media {
   id Int @id @default(autoincrement())
+
+  uploaderId Int?  @map("uploader_id")
+  uploader   User? @relation("MediaUploader", fields: [uploaderId], references: [id], onDelete: Restrict)
 
   fileName String  @map("file_name") @db.VarChar(255)
   key      String  @unique @db.VarChar(512)

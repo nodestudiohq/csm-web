@@ -12,10 +12,12 @@ import {
 import { prisma } from '@/lib/prisma';
 import { IMAGE_MIME_TYPES, PDF_MIME_TYPES, MEDIA_PREFIX } from '@/lib/media/constants';
 import { processImage } from '@/lib/media/process-image';
+import { auth } from '@/lib/auth/auth';
 
 export async function POST(request: NextRequest) {
     try {
         const body = await request.json();
+        const session = await auth();
         const tmpKey = String(body.key ?? '').trim();
         const fileName = String(body.fileName ?? '').trim();
         const alt = body.alt == null ? null : String(body.alt).trim().slice(0, 255);
@@ -129,7 +131,8 @@ export async function POST(request: NextRequest) {
 
             const media = await prisma.media.create({
                 data: {
-                    fileName,
+                    fileName: fileName,
+                    uploaderId: Number(session?.user.id),
                     key: mediaFolder,
                     url: masterUrl,
                     thumbUrl: thumbnailUrl,
@@ -137,7 +140,7 @@ export async function POST(request: NextRequest) {
                     size: processed.master.buffer.length,
                     width: processed.master.width,
                     height: processed.master.height,
-                    alt,
+                    alt: alt,
                 },
             });
 
@@ -163,6 +166,7 @@ export async function POST(request: NextRequest) {
             const media = await prisma.media.create({
                 data: {
                     fileName,
+                    uploaderId: Number(session?.user.id),
                     key: mediaFolder,
                     url: masterUrl,
                     thumbUrl: null,
