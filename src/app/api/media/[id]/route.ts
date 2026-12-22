@@ -6,9 +6,6 @@ import { deleteObject } from '@/lib/media/client';
 import { Prisma } from '@/generated/prisma/client';
 import { requireRole } from '@/lib/auth/guards';
 
-// export const runtime = 'nodejs';
-// export const dynamic = 'force-dynamic';
-
 type Context = {
     params: Promise<{
         id: string;
@@ -38,17 +35,35 @@ function parseId(raw: string): number | null {
 }
 
 /** Returns an error response if the caller isn't allowed to manage media, otherwise null. */
-async function authorize(): Promise<NextResponse | null> {
-    const session = await requireRole(['ADMIN', 'AUTHOR', 'EDITOR']);
+type Authorized =
+    | { ok: true; userId: number; role: 'ADMIN' | 'EDITOR' | 'AUTHOR' }
+    | { ok: false; response: NextResponse };
 
-    if (!session) {
-        return respond({ message: 'Authentication required.' }, 401);
+// mediaId = null: actions that don't target one file (upload, list)
+async function authorize(mediaId: number | null): Promise<Authorized> {
+    const session = await requireRole(['ADMIN', 'AUTHOR', 'EDITOR']);
+    if (!session?.user) {
+        return { ok: false, response: respond({ message: 'Authentication required.' }, 401) };
     }
-    // Adapt to your role model.
-    if (session.user?.role !== 'ADMIN') {
-        return respond({ message: 'You do not have permission to manage media.' }, 403);
+
+    const userId = Number(session.user.id);
+    const role = session.user.role as 'ADMIN' | 'EDITOR' | 'AUTHOR';
+
+    // ADMIN and EDITOR can manage every file
+    if (role !== 'AUTHOR' || mediaId === null) return { ok: true, userId, role };
+
+    // AUTHOR: only files they uploaded
+    const media = await prisma.media.findUnique({
+        where: { id: mediaId },
+        select: { uploaderId: true },
+    });
+
+    // Same 404 for "missing" and "not yours", so authors can't probe other ids
+    if (!media || media.uploaderId !== userId) {
+        return { ok: false, response: respond({ message: 'Media not found.' }, 404) };
     }
-    return null;
+
+    return { ok: true, userId, role };
 }
 
 function isPrismaError(error: unknown, code: string): error is Prisma.PrismaClientKnownRequestError {
@@ -57,11 +72,12 @@ function isPrismaError(error: unknown, code: string): error is Prisma.PrismaClie
 
 export async function DELETE(_request: Request, context: Context) {
     try {
-        const denied = await authorize();
-        if (denied) return denied;
-
         const { id } = await context.params;
         const mediaId = parseId(id);
+
+        const denied = await authorize(mediaId);
+        if (!denied.ok) return denied.response;
+
         if (mediaId === null) {
             return respond({ message: 'Invalid media ID.' }, 400);
         }
@@ -107,11 +123,12 @@ export async function DELETE(_request: Request, context: Context) {
 
 export async function PATCH(request: Request, context: Context) {
     try {
-        const denied = await authorize();
-        if (denied) return denied;
-
         const { id } = await context.params;
         const mediaId = parseId(id);
+
+        const denied = await authorize(mediaId);
+        if (!denied.ok) return denied.response;
+
         if (mediaId === null) {
             return respond({ message: 'Invalid media ID.' }, 400);
         }
