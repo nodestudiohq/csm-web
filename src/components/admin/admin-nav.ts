@@ -22,7 +22,7 @@ export type AdminNavItem = {
 
 const authorNav: AdminNavItem[] = [
     { title: 'Dashboard', url: '/admin', icon: 'dashboard' },
-    { title: 'My Posts', url: '/admin/posts', icon: 'posts' },
+    { title: 'Posts', url: '/admin/posts', icon: 'posts' },
     { title: 'Media', url: '/admin/media', icon: 'media' },
 ];
 

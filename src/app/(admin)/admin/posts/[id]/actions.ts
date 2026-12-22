@@ -26,6 +26,7 @@ export async function getEditPostData(rawId: string) {
             where: { id },
             select: {
                 id: true,
+                ownerId: true,
                 type: true,
                 title: true,
                 slug: true,
@@ -50,11 +51,12 @@ export async function getEditPostData(rawId: string) {
     if (!post) notFound();
 
     const currentUserId = Number(session.user.id);
+    const isOwner = post.ownerId === currentUserId;
+    const isListedAuthor = post.authors.some((a) => a.userId === currentUserId);
+    // ADMIN and EDITOR can edit anything; an AUTHOR needs to be the owner or a listed author
+    const canEdit = session.user.role !== 'AUTHOR' || isOwner || isListedAuthor;
 
-    // AUTHORs may only edit their own posts
-    if (session.user.role === 'AUTHOR' && !post.authors.some((a) => a.userId === currentUserId)) {
-        notFound();
-    }
+    if (!canEdit) notFound();
 
     // Only plain, serialisable values can cross into the client component (no Date objects)
     const initial: PostFormInitial = {

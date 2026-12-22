@@ -11,7 +11,7 @@ type Params = {
 
 export async function getMediaPage({ q, type, page, userId }: Params) {
     const where: Prisma.MediaWhereInput = {
-        ...(userId ? { userId } : {}),
+        // ...(userId ? { userId } : {}),
         ...(q ? { OR: [{ fileName: { contains: q } }, { alt: { contains: q } }] } : {}),
         ...(type === 'image' ? { mimeType: { startsWith: 'image/' } } : {}),
         ...(type === 'document' ? { NOT: { mimeType: { startsWith: 'image/' } } } : {}),

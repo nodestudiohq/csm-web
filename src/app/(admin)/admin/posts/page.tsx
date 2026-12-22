@@ -12,6 +12,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 
 import { PostsFilters } from './post-filters';
 import { PostsPagination } from './post-pagination';
+import { auth } from '@/lib/auth/auth';
 
 const PAGE_SIZE = 30;
 
@@ -79,10 +80,15 @@ async function PostsList({ searchParams }: { searchParams: SearchParams }) {
     const type = parseEnum(PostType, sp.type);
     const requestedPage = Math.max(1, Number.parseInt(sp.page ?? '1', 10) || 1);
 
+    const session = await auth();
+    const user = session?.user;
+    const isAuthor = user?.role === 'AUTHOR';
+
     const where: Prisma.PostWhereInput = {
         type,
         // Trash is hidden unless explicitly filtered
         status: status ?? { not: PostStatus.DELETED },
+        ...(isAuthor && { ownerId: Number(user.id) }),
         ...(q && {
             OR: [{ title: { contains: q } }, { slug: { contains: q } }],
         }),
