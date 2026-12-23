@@ -11,6 +11,7 @@ import {
     FolderTree,
     Image as ImageIcon,
     LayoutDashboard,
+    ListClock,
     LogOut,
     Menu,
     MessageSquare,
@@ -71,6 +72,7 @@ const icons = {
     users: Users,
     settings: Settings,
     menu: Menu,
+    audits: ListClock,
 } as const satisfies Record<AdminNavIcon, React.ComponentType>;
 
 function NavIcon({ name }: { name: AdminNavItem['icon'] }) {

@@ -1,48 +1,33 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
-import { Skeleton } from '@/components/ui/skeleton';
-import { requireRole } from '@/lib/auth/guards';
-import { getSettings } from '@/lib/settings/queries';
-import { SettingsForm } from './settings-form';
-import { MaintenanceActions } from './maintenance-actions';
+import { connection } from 'next/server';
+import { redirect } from 'next/navigation';
+import { auth } from '@/lib/auth/auth';
+import { readMaintenance } from '@/lib/maintenance';
+import { MaintenanceModeCard } from './maintenance-actions';
 
-export const metadata: Metadata = { title: 'Settings' };
+export const metadata: Metadata = { title: 'Settings', robots: { index: false } };
 
-export default function SettingsPage() {
+export default function Page() {
     return (
-        <div className="mx-auto max-w-3xl space-y-8">
-            <div>
-                <h2 className="text-2xl font-semibold tracking-tight">Settings</h2>
-                <p className="mt-1 text-sm text-muted-foreground">
-                    Manage your site details, content defaults and maintenance.
-                </p>
+        <div className="mx-auto w-full max-w-3xl space-y-6 p-6">
+            <div className="space-y-1">
+                <h1 className="text-2xl font-semibold tracking-tight">Settings</h1>
+                <p className="text-sm text-muted-foreground">Site-wide options.</p>
             </div>
-
-            <Suspense fallback={<SettingsSkeleton />}>
-                <SettingsContent />
+            <Suspense fallback={<div className="h-48 animate-pulse rounded-xl bg-muted/40" />}>
+                <Content />
             </Suspense>
         </div>
     );
 }
 
-async function SettingsContent() {
-    await requireRole(['ADMIN']); // admins only; editors are sent back to /admin
-    const settings = await getSettings();
+async function Content() {
+    await connection();
+    const session = await auth();
+    if (!session?.user) redirect('/login');
+    if (session.user.role !== 'ADMIN') redirect('/admin');
 
-    return (
-        <>
-            <SettingsForm initial={settings} />
-            <MaintenanceActions />
-        </>
-    );
-}
-
-function SettingsSkeleton() {
-    return (
-        <div className="space-y-6" aria-hidden="true">
-            <Skeleton className="h-64 w-full rounded-xl" />
-            <Skeleton className="h-48 w-full rounded-xl" />
-            <Skeleton className="h-64 w-full rounded-xl" />
-        </div>
-    );
+    const { on } = await readMaintenance(); // always reads the database, never the proxy cache
+    return <MaintenanceModeCard initialEnabled={on} />;
 }

@@ -1,6 +1,15 @@
 import { NextResponse, type NextFetchEvent, type NextRequest } from 'next/server';
 import { auth } from '@/lib/auth/auth';
 import { track } from '@/lib/analytics/track';
+import { getMaintenance } from '@/lib/maintenance';
+
+// Paths that keep working in maintenance mode. Adjust to your login route(s).
+const EXEMPT = ['/admin', '/auth', '/login', '/api/auth', '/maintenance'];
+
+function isExempt(path: string) {
+    if (/\.[a-z0-9]+$/i.test(path)) return true; // files in /public (logo, images, fonts)
+    return EXEMPT.some((p) => path === p || path.startsWith(`${p}/`));
+}
 
 const WINDOW_MS = 60_000;
 const MAX_REQUESTS = 120;
@@ -67,6 +76,25 @@ export async function proxy(req: NextRequest, event: NextFetchEvent) {
                 'X-RateLimit-Remaining': '0',
             },
         });
+    }
+
+    const path = req.nextUrl.pathname;
+
+    if (!isExempt(path) && (await getMaintenance()).on) {
+        const headers = { 'Retry-After': '3600', 'Cache-Control': 'no-store' };
+
+        // API calls and form/server-action POSTs get a plain 503
+        if (path.startsWith('/api/') || (req.method !== 'GET' && req.method !== 'HEAD')) {
+            return NextResponse.json({ message: 'The site is down for maintenance.' }, { status: 503, headers });
+        }
+
+        // Pages: show /maintenance under the original URL, with a 503 status
+        const url = req.nextUrl.clone();
+        url.pathname = '/maintenance';
+        url.search = '';
+        const res = NextResponse.rewrite(url, { status: 503 });
+        for (const [k, v] of Object.entries(headers)) res.headers.set(k, v);
+        return res;
     }
 
     // Runs the `authorized` callback from auth.config.ts (redirects to /login etc.)

@@ -58,7 +58,7 @@ function ThreatStrip() {
                         <span className="relative inline-flex h-2 w-2 rounded-full bg-[#E9A800]" />
                     </span>
                     <span>
-                        Global threat level: <strong className="font-semibold text-white">Elevated</strong>
+                        Languages: <strong className="font-semibold text-white"></strong>
                     </span>
                 </p>
                 <nav aria-label="Language" className="flex items-center gap-1">

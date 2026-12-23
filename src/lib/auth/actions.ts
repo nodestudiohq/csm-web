@@ -6,7 +6,6 @@ import { forgotPasswordSchema, resetPasswordSchema } from '@/lib/auth/schema';
 import { prisma } from '../prisma';
 import { generateToken, hashPassword, hashToken } from './password';
 import { env } from '@/env';
-import { getSettings } from '../settings/queries';
 import { sendEmail } from '../email/send-email';
 import { passwordResetEmail } from '../email/templates/password-reset';
 import { logAudit } from '../audit';
@@ -78,13 +77,10 @@ export async function requestPasswordReset(_prev: ForgotState, formData: FormDat
 
             const url = `${env.APP_URL}/auth/reset-password?token=${token}`;
 
-            const { siteTitle } = await getSettings();
-
             await sendEmail({
                 to: email,
                 ...passwordResetEmail({
                     name: user.name,
-                    siteTitle,
                     link: url,
                     minutes: env.RETRY_TTL,
                 }),

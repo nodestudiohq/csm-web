@@ -13,19 +13,75 @@ import {
     AlertDialogTitle,
     AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
-import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
 import type { ActionResult } from '@/lib/settings/schema';
-import { clearSiteCache, pruneAnalytics, pruneAuditLogs } from './actions';
+import { clearSiteCache, pruneAnalytics, pruneAuditLogs, setMaintenanceMode } from './actions';
+import { Button } from '@/components/ui/button';
 
-export function MaintenanceActions() {
+export function MaintenanceModeCard({ initialEnabled }: { initialEnabled: boolean }) {
+    const [enabled, setEnabled] = useState(initialEnabled);
+    const [pending, setPending] = useState(false);
+    const [result, setResult] = useState<ActionResult | null>(null);
+    const [confirmOpen, setConfirmOpen] = useState(false);
+
+    async function save(next: boolean) {
+        if (pending) return;
+        setPending(true);
+        setResult(null);
+        try {
+            const r = await setMaintenanceMode(next);
+            setResult(r);
+            if (r.ok) setEnabled(next); // only change the switch once the server confirmed
+        } catch {
+            setResult({ ok: false, message: 'Something went wrong. Please try again.' });
+        } finally {
+            setPending(false);
+        }
+    }
+
+    function onToggle(next: boolean) {
+        if (next)
+            setConfirmOpen(true); // turning ON needs confirmation
+        else void save(false);
+    }
+
     return (
         <Card>
             <CardHeader>
-                <CardTitle>Maintenance</CardTitle>
-                <CardDescription>Housekeeping tasks. Destructive actions ask for confirmation.</CardDescription>
+                <CardTitle>Maintenance mode</CardTitle>
+                <CardDescription>
+                    When on, every public page shows a maintenance message. Admin and login stay available.
+                </CardDescription>
             </CardHeader>
-            <CardContent className="divide-y">
+            <CardContent className="space-y-3">
+                <div className="flex items-center justify-between gap-4 rounded-lg border p-4">
+                    <div className="space-y-0.5">
+                        <Label htmlFor="maintenance-mode">{enabled ? 'On' : 'Off'}</Label>
+                        <p className="text-xs text-muted-foreground">
+                            {enabled ? 'Visitors see the maintenance page.' : 'The site is live.'}
+                        </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                        {pending && <LoaderCircle className="size-4 animate-spin text-muted-foreground" />}
+                        <Switch id="maintenance-mode" checked={enabled} disabled={pending} onCheckedChange={onToggle} />
+                    </div>
+                </div>
+
+                <div aria-live="polite" className="text-sm">
+                    {result?.ok && (
+                        <p className="flex items-center gap-1.5 text-green-600 dark:text-green-400">
+                            <CircleCheck className="size-4" /> {result.message}
+                        </p>
+                    )}
+                    {result && !result.ok && (
+                        <p role="alert" className="flex items-center gap-1.5 text-destructive">
+                            <CircleAlert className="size-4" /> {result.message}
+                        </p>
+                    )}
+                </div>
+
                 <Row
                     title="Clear site cache"
                     description="Rebuild public pages so recent changes show up immediately."
@@ -51,6 +107,31 @@ export function MaintenanceActions() {
                     run={(days) => pruneAuditLogs(days)}
                 />
             </CardContent>
+
+            {/* Controlled: with Base UI, AlertDialogAction does not close the dialog by itself */}
+            <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>Turn on maintenance mode?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                            All public pages will show the maintenance page until you turn it off. It takes effect
+                            within a few seconds.
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogAction
+                            variant="destructive"
+                            onClick={() => {
+                                setConfirmOpen(false);
+                                void save(true);
+                            }}
+                        >
+                            Turn on
+                        </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
         </Card>
     );
 }

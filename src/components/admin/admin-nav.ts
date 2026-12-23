@@ -12,7 +12,8 @@ export type AdminNavIcon =
     | 'comments'
     | 'users'
     | 'settings'
-    | 'menu';
+    | 'menu'
+    | 'audits';
 
 export type AdminNavItem = {
     title: string;
@@ -39,6 +40,7 @@ const editorNav: AdminNavItem[] = [
 
 const adminOnlyNav: AdminNavItem[] = [
     { title: 'Users', url: '/admin/users', icon: 'users' },
+    { title: 'Audits', url: '/admin/audits', icon: 'audits' },
     { title: 'Settings', url: '/admin/settings', icon: 'settings' },
 ];
 

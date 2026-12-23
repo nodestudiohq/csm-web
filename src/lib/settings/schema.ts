@@ -17,6 +17,7 @@ export const settingsSchema = z.object({
         .max(50, 'Maximum is 50'),
     allowComments: z.boolean(),
     moderateComments: z.boolean(),
+    maintenanceMode: z.boolean(),
     defaultMetaTitle: z.string().trim().max(60, 'Max 60 characters'),
     defaultMetaDescription: z.string().trim().max(160, 'Max 160 characters'),
 });
@@ -35,6 +36,7 @@ export const SETTING_KEYS = {
     moderateComments: 'moderate_comments',
     defaultMetaTitle: 'default_meta_title',
     defaultMetaDescription: 'default_meta_description',
+    maintenanceMode: 'maintenance_mode',
 } as const satisfies Record<keyof SettingsValues, string>;
 
 export const SETTING_DEFAULTS: SettingsValues = {
@@ -44,6 +46,7 @@ export const SETTING_DEFAULTS: SettingsValues = {
     postsPerPage: 10,
     allowComments: true,
     moderateComments: true,
+    maintenanceMode: false,
     defaultMetaTitle: '',
     defaultMetaDescription: '',
 };
@@ -62,7 +65,7 @@ export function fromRows(rows: { key: string; value: string }[]): SettingsValues
 
     const str = (f: 'siteTitle' | 'siteTagline' | 'contactEmail' | 'defaultMetaTitle' | 'defaultMetaDescription') =>
         map.get(SETTING_KEYS[f]) ?? d[f];
-    const bool = (f: 'allowComments' | 'moderateComments') => {
+    const bool = (f: 'allowComments' | 'moderateComments' | 'maintenanceMode') => {
         const raw = map.get(SETTING_KEYS[f]);
         return raw === undefined ? d[f] : raw === 'true';
     };
@@ -75,6 +78,7 @@ export function fromRows(rows: { key: string; value: string }[]): SettingsValues
         postsPerPage: Number.isInteger(perPage) && perPage >= 1 && perPage <= 50 ? perPage : d.postsPerPage,
         allowComments: bool('allowComments'),
         moderateComments: bool('moderateComments'),
+        maintenanceMode: bool('maintenanceMode'),
         defaultMetaTitle: str('defaultMetaTitle'),
         defaultMetaDescription: str('defaultMetaDescription'),
     };

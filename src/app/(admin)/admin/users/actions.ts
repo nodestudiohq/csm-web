@@ -9,7 +9,6 @@ import { fieldErrors } from '@/lib/zod-errors';
 import { createUserSchema, resetPasswordSchema, userSchema, type UserResult } from '@/lib/users/schema';
 import { sendEmail } from '@/lib/email/send-email'; // adjust to wherever your sendEmail lives
 import { passwordResetEmail } from '@/lib/email/templates/password-reset';
-import { getSettings } from '@/lib/settings/queries';
 import { generateToken, hashPassword, hashToken } from '@/lib/auth/password';
 import { env } from '@/env';
 import z from 'zod';
@@ -216,12 +215,10 @@ export async function sendPasswordResetLink(id: number): Promise<UserResult> {
             },
         });
 
-        const { siteTitle } = await getSettings();
         await sendEmail({
             to: target.email,
             ...passwordResetEmail({
                 name: target.name,
-                siteTitle,
                 link: `${env.APP_URL}/auth/reset-password?token=${token}`,
                 minutes: env.RETRY_TTL,
             }),

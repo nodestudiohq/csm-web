@@ -2,59 +2,51 @@
 
 import { headers } from 'next/headers';
 import { revalidatePath } from 'next/cache';
-import { z } from 'zod';
-import { prisma } from '@/lib/prisma';
-import { requireRole } from '@/lib/auth/guards';
+import { auth } from '@/lib/auth/auth';
 import { getClientIp, logAudit } from '@/lib/audit';
-import { getSettings } from '@/lib/settings/queries';
-import { settingsSchema, toRows, type ActionResult, type SaveResult, type SettingsValues } from '@/lib/settings/schema';
+import { prisma } from '@/lib/prisma';
+import { MODE_KEY } from '@/lib/maintenance';
+import type { ActionResult } from '@/lib/settings/schema';
+import { requireRole } from '@/lib/auth/guards';
+import z from 'zod';
 
-// Server actions are public HTTP endpoints. Re-check the role in EVERY one,
-// even though the page already did.
 async function adminActor() {
     const session = await requireRole(['ADMIN']);
     return { userId: Number(session.user.id), ip: getClientIp(await headers()) };
 }
 
-// ───────────── Save settings ─────────────
-
-export async function updateSettings(input: unknown): Promise<SaveResult> {
-    const { userId, ip } = await adminActor();
-
-    const parsed = settingsSchema.safeParse(input);
-    if (!parsed.success) {
-        const fieldErrors: Record<string, string> = {};
-        for (const issue of parsed.error.issues) {
-            const field = String(issue.path[0] ?? '');
-            if (field && !fieldErrors[field]) fieldErrors[field] = issue.message;
-        }
-        return { ok: false, message: 'Please fix the highlighted fields.', fieldErrors };
+export async function setMaintenanceMode(enabled: boolean): Promise<ActionResult> {
+    const session = await auth();
+    if (!session?.user || session.user.role !== 'ADMIN') {
+        return { ok: false, message: 'Only admins can change this.' };
     }
-
-    const next = parsed.data;
-    const previous = await getSettings();
-    const changed = (Object.keys(next) as (keyof SettingsValues)[]).filter(
-        (k) => String(next[k]) !== String(previous[k])
-    );
-
-    if (changed.length === 0) return { ok: true, message: 'No changes to save.', values: next };
+    if (typeof enabled !== 'boolean') return { ok: false, message: 'Invalid value.' };
 
     try {
-        // All-or-nothing: never leave settings half-updated
-        await prisma.$transaction(
-            toRows(next).map(({ key, value }) =>
-                prisma.setting.upsert({ where: { key }, create: { key, value }, update: { value } })
-            )
-        );
-    } catch (error) {
-        console.error('[settings] save failed', error);
-        return { ok: false, message: 'Could not save settings. Please try again.' };
+        await prisma.setting.upsert({
+            where: { key: MODE_KEY },
+            create: { key: MODE_KEY, value: String(enabled) },
+            update: { value: String(enabled) },
+        });
+
+        await logAudit({
+            type: 'UPDATE',
+            message: `Maintenance mode turned ${enabled ? 'ON' : 'OFF'}`,
+            ip: getClientIp(await headers()),
+            userId: Number(session.user.id),
+        });
+    } catch (err) {
+        console.error('[maintenance]', err);
+        return { ok: false, message: 'Could not save. Please try again.' };
     }
 
-    await logAudit({ type: 'UPDATE', message: `Settings updated: ${changed.join(', ')}`, ip, userId });
-    revalidatePath('/', 'layout'); // refresh public pages that show these values
-
-    return { ok: true, message: 'Settings saved.', values: next };
+    revalidatePath('/admin/settings');
+    return {
+        ok: true,
+        message: enabled
+            ? 'Maintenance mode is on. Visitors now see the maintenance page.'
+            : 'Maintenance mode is off. The site is live.',
+    };
 }
 
 // ───────────── Maintenance ─────────────
