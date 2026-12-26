@@ -11,7 +11,13 @@ export default function ArticleCard({ article }: { article: Article }) {
             key={article.slug}
             className="cm-surface cm-border cm-fg group relative gap-0 overflow-hidden rounded-2xl py-0 shadow-sm"
         >
-            <ArticleThumbnail url={article.image?.url} className="h-64" sizes="(min-width: 768px) 33vw, 100vw" />
+            <ArticleThumbnail
+                url={article.image?.url}
+                // 3:2 scales with the card width, so it looks right in 2, 3 or 4 columns
+                className="aspect-3/2 w-full"
+                // 4 columns on desktop, 2 on tablets, 1 on phones
+                sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
+            />
             <CardContent className="space-y-3 p-5">
                 {article.categories.map((category) => (
                     <Badge key={category.slug} variant="secondary" className="cm-surface-2 cm-fg mr-2">

@@ -194,7 +194,7 @@ function Latest({ posts }: Pick<HomeData, 'posts'>) {
     return (
         <section aria-label="Latest articles" className={container}>
             <SectionHeading title="Latest articles" href="/latest" linkText="All articles" />
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
                 {posts.map((a) => (
                     <ArticleCard key={a.slug} article={a} />
                 ))}

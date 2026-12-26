@@ -108,7 +108,7 @@ export async function getData() {
         prisma.post.findMany({
             where,
             select: postSelect,
-            take: 10,
+            take: 9,
             orderBy: {
                 createdAt: 'desc',
             },
@@ -129,7 +129,7 @@ export async function getData() {
         prisma.post.findMany({
             where,
             select: postSelect,
-            take: 6,
+            take: 5,
             orderBy: {
                 viewCount: 'desc',
             },
