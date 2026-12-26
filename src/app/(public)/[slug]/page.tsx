@@ -403,7 +403,7 @@ async function ArticlePageContent({ params }: Props) {
                                 </div>
                             )}
                             {/* Here Comments goes  */}
-                            {article.allowComments && (
+                            {article.type == 'POST' && article.allowComments && (
                                 <div className="mt-12">
                                     <Suspense fallback={<div className="h-48 animate-pulse rounded-2xl bg-muted/40" />}>
                                         <CommentsSection postId={article.id} />

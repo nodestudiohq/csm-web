@@ -88,33 +88,6 @@ function SiteHeader() {
                     </span>
                 </Link>
 
-                {/* <nav aria-label="Topics" className="hidden items-center gap-1 lg:flex">
-                    <Suspense fallback={<div className="hidden lg:block" aria-hidden="true" />}>
-                        <MainNav />
-                    </Suspense>
-                </nav>
-
-                <div className="flex items-center gap-1.5">
-                    <Button
-                        variant="ghost"
-                        size="icon"
-                        nativeButton={false}
-                        aria-label="Search"
-                        className="cm-fg cm-hover-surface-2"
-                        render={<Link href="/search" />}
-                    >
-                        <Search className="h-4 w-4" />
-                    </Button>
-                    <ThemeToggle />
-                    <Button
-                        nativeButton={false}
-                        className="cm-btn-brand ml-1 hidden sm:inline-flex"
-                        render={<Link href="/#newsletter" />}
-                    >
-                        Subscribe
-                    </Button>
-                </div> */}
-
                 {/* desktop: a div, not a second <nav>, because MainNav renders its own <nav> */}
                 <div className="hidden items-center gap-1 lg:flex">
                     <Suspense fallback={<div aria-hidden="true" />}>

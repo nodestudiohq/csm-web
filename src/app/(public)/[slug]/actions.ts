@@ -9,6 +9,7 @@ const published = { status: 'PUBLISHED' } as const satisfies Prisma.PostWhereInp
 const articleArgs = {
     select: {
         id: true,
+        type: true,
         slug: true,
         title: true,
         summary: true,
