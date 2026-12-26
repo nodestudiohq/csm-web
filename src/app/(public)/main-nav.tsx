@@ -4,6 +4,7 @@ import { ChevronDown } from 'lucide-react';
 
 import { getNavMenu, type NavLink } from '@/lib/menus/get-menu';
 import { connection } from 'next/server';
+import { MobileNav } from './mobile-nav';
 
 const triggerClass =
     'cm-fg-2 cm-hover-surface-2 cm-hover-fg cm-focus inline-flex items-center gap-1 rounded-md px-3 py-2 text-sm font-medium transition-colors';
@@ -69,4 +70,11 @@ export async function MainNav() {
             </ul>
         </nav>
     );
+}
+
+export async function MobileNavData() {
+    await connection();
+    const menu = await getNavMenu();
+    if (menu.length === 0) return null;
+    return <MobileNav menu={menu} />;
 }
