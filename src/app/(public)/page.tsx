@@ -116,7 +116,7 @@ function Lead({ lead }: { lead: NonNullable<HomeData['lead']> }) {
                     ))}
                 </div>
 
-                <h1 className="text-3xl leading-[1.08] font-extrabold tracking-tight [font-family:var(--font-display)] sm:text-4xl md:text-5xl">
+                <h1 className="text-2xl leading-[1.08] font-extrabold tracking-tight [font-family:var(--font-display)] sm:text-3xl md:text-4xl">
                     <Link
                         href={`/${lead.slug}`}
                         className="after:absolute after:inset-0 focus-visible:outline focus-visible:outline-offset-4 focus-visible:outline-white"
