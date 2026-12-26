@@ -99,7 +99,7 @@ async function TagPageContent({ params, searchParams }: Props) {
             <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
                 {articles.length > 0 ? (
                     <>
-                        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
                             {articles.map((a) => (
                                 <li key={a.slug} className="flex">
                                     <ArticleCard article={a} />

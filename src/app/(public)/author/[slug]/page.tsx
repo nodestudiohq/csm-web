@@ -120,7 +120,7 @@ async function AuthorPageContent({ params, searchParams }: Props) {
 
                 {articles.length > 0 ? (
                     <>
-                        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
                             {articles.map((a) => (
                                 <li key={a.slug} className="flex">
                                     <ArticleCard article={a} />

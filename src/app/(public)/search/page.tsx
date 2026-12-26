@@ -80,7 +80,7 @@ async function SearchPageContent({ searchParams }: Props) {
                     <p className="cm-fg-2">Type a keyword above to find articles.</p>
                 ) : articles.length > 0 ? (
                     <>
-                        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
                             {articles.map((a) => (
                                 <li key={a.slug} className="flex">
                                     <ArticleCard article={a} />

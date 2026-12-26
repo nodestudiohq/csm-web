@@ -2,7 +2,7 @@ import { cacheLife, cacheTag } from 'next/cache';
 import type { Prisma } from '@/generated/prisma/client';
 import { prisma } from '@/lib/prisma';
 
-const published = { status: 'PUBLISHED' } as const satisfies Prisma.PostWhereInput;
+const published = { status: 'PUBLISHED', type: 'POST' } as const satisfies Prisma.PostWhereInput;
 
 /* ───────────────────────── Full article ───────────────────────── */
 
