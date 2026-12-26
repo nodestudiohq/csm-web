@@ -128,7 +128,7 @@ function SiteHeader() {
 function SiteFooter() {
     return (
         <footer className="border-t border-white/10 bg-[#0B1626] text-sm text-[#9FB0C6]">
-            <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+            <div className="mx-auto flex justify-between max-w-7xl px-4 py-14 sm:px-6 ">
                 <div>
                     <p className="text-lg font-extrabold text-white [font-family:var(--font-display)]">
                         CyberSecurity Magazine
@@ -137,43 +137,7 @@ function SiteFooter() {
                         Independent reporting for the people who defend networks, products and data.
                     </p>
                 </div>
-                <div>
-                    <p className="font-semibold text-white">Topics</p>
-                    <ul className="mt-3 space-y-2">
-                        {/* {TOPICS.slice(0, 4).map((t) => (
-                            <li key={t.slug}>
-                                <Link href={`/category/${t.slug}`} className="hover:text-white">
-                                    {t.name}
-                                </Link>
-                            </li>
-                        ))} */}
-                    </ul>
-                </div>
-                <div>
-                    <p className="font-semibold text-white">Magazine</p>
-                    {/* <ul className="mt-3 space-y-2">
-                        <li>
-                            <Link href="/about" className="hover:text-white">
-                                About
-                            </Link>
-                        </li>
-                        <li>
-                            <Link href="/contact" className="hover:text-white">
-                                Contact
-                            </Link>
-                        </li>
-                        <li>
-                            <Link href="/advisories" className="hover:text-white">
-                                Advisories
-                            </Link>
-                        </li>
-                        <li>
-                            <Link href="/#newsletter" className="hover:text-white">
-                                Newsletter
-                            </Link>
-                        </li>
-                    </ul> */}
-                </div>
+
                 <div>
                     <p className="font-semibold text-white">Read in</p>
                     <ul className="mt-3 space-y-2">
@@ -191,11 +155,20 @@ function SiteFooter() {
             <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-5 text-[13px] sm:px-6">
                 <p>© 2026 CyberSecurity Magazine. Published by River Publishers.</p>
                 <div className="flex gap-5">
+                    <Link href="/about-cybersecurity-magazine" className="hover:text-white">
+                        About
+                    </Link>
+                    <Link href="/advertising" className="hover:text-white">
+                        Advertising
+                    </Link>
+                    <Link href="/contact-us" className="hover:text-white">
+                        Contact us
+                    </Link>
                     <Link href="/privacy-policy" className="hover:text-white">
                         Privacy policy
                     </Link>
-                    <Link href="/terms" className="hover:text-white">
-                        Terms
+                    <Link href="/imprint" className="hover:text-white">
+                        Imprint
                     </Link>
                 </div>
             </div>
