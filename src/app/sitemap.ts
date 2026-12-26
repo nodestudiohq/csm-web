@@ -70,6 +70,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
             { url: abs('/'), priority: 1 },
             { url: abs('/latest'), priority: 0.8 },
             { url: abs('/podcasts'), priority: 0.6 },
+            { url: abs('/authors'), changeFrequency: 'weekly', priority: 0.5 },
         ];
     }
 }
