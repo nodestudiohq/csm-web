@@ -25,7 +25,7 @@ export default function ArticleCard({ article }: { article: Article }) {
                     </Badge>
                 ))}
 
-                <h3 className="text-xl font-semibold leading-snug [font-family:var(--font-display)]">
+                <h3 className="text-lg font-semibold leading-snug [font-family:var(--font-display)]">
                     <Link
                         href={`/${article.slug}`}
                         className="cm-focus after:absolute after:inset-0 group-hover:underline"
