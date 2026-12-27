@@ -16,6 +16,7 @@ import {
     Menu,
     MessageSquare,
     MicAudioLines,
+    Newspaper,
     Settings,
     Tag,
     Users,
@@ -73,6 +74,7 @@ const icons = {
     settings: Settings,
     menu: Menu,
     audits: ListClock,
+    newsletter: Newspaper,
 } as const satisfies Record<AdminNavIcon, React.ComponentType>;
 
 function NavIcon({ name }: { name: AdminNavItem['icon'] }) {

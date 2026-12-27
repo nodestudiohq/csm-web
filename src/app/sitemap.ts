@@ -15,7 +15,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const abs = (path: string) => `${base}${path}`;
 
     try {
-        const [posts, categories, authors, latestPodcast] = await Promise.all([
+        const [posts, categories, authors, latestPodcast, newsletters] = await Promise.all([
             // Articles (type POST) and standalone pages (type PAGE) both live at /{slug}
             prisma.post.findMany({
                 where: live,
@@ -33,6 +33,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
                 select: { slug: true },
             }),
             prisma.podcast.aggregate({ _max: { updatedAt: true } }),
+            prisma.newsletter.findMany({ select: { slug: true, updatedAt: true } }),
         ]);
 
         const newest = posts.find((p) => p.type === 'POST')?.updatedAt;
@@ -62,6 +63,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
                 changeFrequency: (p.type === 'POST' ? 'monthly' : 'yearly') as 'monthly' | 'yearly',
                 priority: p.type === 'POST' ? 0.9 : 0.5,
             })),
+            ...newsletters.map((n) => ({
+                url: abs(`/newsletters/${n.slug}`),
+                lastModified: n.updatedAt,
+                priority: 0.4,
+            })),
         ];
     } catch (err) {
         console.error('[sitemap]', err);
@@ -71,6 +77,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
             { url: abs('/latest'), priority: 0.8 },
             { url: abs('/podcasts'), priority: 0.6 },
             { url: abs('/authors'), changeFrequency: 'weekly', priority: 0.5 },
+            { url: abs('/newsletters'), changeFrequency: 'weekly', priority: 0.5 },
         ];
     }
 }
