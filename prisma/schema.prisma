@@ -414,11 +414,13 @@ model Podcast {
 }
 
 model Newsletter {
-  id       Int      @id @default(autoincrement())
-  slug     String   @unique @db.VarChar(100) // from the date: 2026-12-26, 2026-12-26-2 ...
-  content  String   @db.LongText // HTML pasted from Mailchimp
-  sentAt   DateTime @map("sent_at") // the date picked in the admin (UTC midnight)
-  isActive Boolean  @default(true) @map("is_active") // false = hidden from the public site
+  id        Int      @id @default(autoincrement())
+  slug      String   @unique @db.VarChar(100) // from the date: 2026-12-26, 2026-12-26-2 ...
+  content   String   @db.LongText // HTML pasted from Mailchimp
+  sentAt    DateTime @map("sent_at") // the date picked in the admin (UTC midnight)
+  isActive  Boolean  @default(true) @map("is_active") // false = hidden from the public site
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
 
   @@index([isActive, sentAt])
   @@map("newsletters")
