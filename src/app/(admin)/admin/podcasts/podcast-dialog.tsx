@@ -4,10 +4,9 @@ import { useState } from 'react';
 import { Pencil, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { PodcastForm } from './podcast-form';
-import { Podcast } from '@/types/podcast.type';
+import { PodcastForm, type Podcast, type PodcastCategoryOption } from './podcast-form';
 
-export function PodcastDialog({ podcast }: { podcast?: Podcast }) {
+export function PodcastDialog({ podcast, categories }: { podcast?: Podcast; categories: PodcastCategoryOption[] }) {
     const [open, setOpen] = useState(false);
     const isEdit = Boolean(podcast);
 
@@ -33,14 +32,15 @@ export function PodcastDialog({ podcast }: { podcast?: Podcast }) {
             )}
 
             <Dialog open={open} onOpenChange={setOpen}>
-                <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+                <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
                     <DialogHeader>
                         <DialogTitle>{isEdit ? 'Edit podcast' : 'New podcast'}</DialogTitle>
                         <DialogDescription>
-                            {isEdit ? 'Update the title, slug, video or date.' : 'Add a podcast from a YouTube link.'}
+                            {isEdit ? 'Update the episode details.' : 'Add an episode from a YouTube link.'}
                         </DialogDescription>
                     </DialogHeader>
-                    <PodcastForm podcast={podcast} onDone={() => setOpen(false)} />
+                    {/* mounted only while open, so every opening starts fresh */}
+                    {open && <PodcastForm podcast={podcast} categories={categories} onDone={() => setOpen(false)} />}
                 </DialogContent>
             </Dialog>
         </>

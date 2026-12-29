@@ -326,9 +326,10 @@ model Media {
   height   Int?
   alt      String? @db.VarChar(255)
 
-  createdAt DateTime @default(now()) @map("created_at")
+  createdAt DateTime  @default(now()) @map("created_at")
   users     User[]
   posts     Post[]
+  podcasts  Podcast[]
 
   @@index([createdAt])
   @@map("media")
@@ -402,14 +403,42 @@ model MenuItem {
   @@map("menu_items")
 }
 
-model Podcast {
-  id        Int      @id @default(autoincrement())
-  title     String   @db.VarChar(200)
-  slug      String   @unique @db.VarChar(200)
-  youtubeId String   @map("youtube_id") @db.VarChar(11)
+model PodcastCategory {
+  id          Int     @id @default(autoincrement())
+  slug        String  @unique @db.VarChar(100)
+  name        String  @db.VarChar(100)
+  description String? @db.VarChar(255)
+
+  podcasts Podcast[]
+
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
+  @@map("podcast_categories")
+}
+
+model Podcast {
+  id          Int     @id @default(autoincrement())
+  title       String  @db.VarChar(200)
+  slug        String  @unique @db.VarChar(200)
+  description String? @db.Text
+  youtubeId   String? @map("youtube_id") @db.VarChar(11)
+
+  // Restrict: a category that still has podcasts can't be deleted
+  categoryId Int             @map("category_id")
+  category   PodcastCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  // SetNull: deleting the media file must not delete the podcast
+  thumbnailId Int?   @map("thumbnail_id")
+  thumbnail   Media? @relation(fields: [thumbnailId], references: [id], onDelete: SetNull)
+
+  isPublic Boolean @default(true) @map("is_public")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([categoryId, createdAt])
+  @@index([createdAt])
   @@map("podcasts")
 }
 

@@ -1,8 +1,11 @@
 export type Podcast = {
     id: number;
-    title: string;
     slug: string;
-    youtubeId: string;
-    createdAt: string;
-    updatedAt: string;
+    title: string;
+    description: string | null;
+    youtubeId: string | null;
+    thumbnailUrl: string | null; // null = use the YouTube thumbnail
+    category: { name: string; slug: string };
+    isPublic: boolean;
+    createdAt: string; // ISO
 };
