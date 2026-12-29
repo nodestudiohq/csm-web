@@ -147,7 +147,17 @@ export async function getData() {
         prisma.podcast.findMany({
             orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
             take: 4,
-            select: { id: true, slug: true, title: true, youtubeId: true, createdAt: true, updatedAt: true },
+            select: {
+                id: true,
+                slug: true,
+                title: true,
+                description: true,
+                youtubeId: true,
+                thumbnail: true,
+                category: true,
+                createdAt: true,
+                updatedAt: true,
+            },
         }),
     ]);
 
@@ -166,6 +176,7 @@ export async function getData() {
         ...p,
         createdAt: p.createdAt.toISOString(),
         updatedAt: p.updatedAt.toISOString(),
+        thumbnailUrl: p.thumbnail?.thumbUrl ?? null,
     }));
     return {
         lead,

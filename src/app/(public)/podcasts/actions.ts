@@ -26,7 +26,6 @@ const toPodcast = (p: Prisma.PodcastGetPayload<{ select: typeof select }>): Podc
     youtubeId: p.youtubeId,
     thumbnailUrl: p.thumbnail?.url ?? null,
     category: p.category,
-    isPublic: p.isPublic,
     createdAt: p.createdAt.toISOString(),
 });
 

@@ -16,7 +16,10 @@ const GRID = {
 // UTC so it matches the date picked in the admin
 const fmtDate = (iso: string) => new Date(iso).toLocaleDateString('en-US', { dateStyle: 'medium', timeZone: 'UTC' });
 
-function Thumb({ youtubeId, className = '' }: { youtubeId: string; className?: string }) {
+// The uploaded thumbnail first, the YouTube one otherwise
+const thumbSrc = (p: Podcast) => p.thumbnailUrl ?? youtubeThumb(p.youtubeId ?? 'hqdefault', 'hqdefault');
+
+function Thumb({ src, className = '' }: { src: string; className?: string }) {
     const [failed, setFailed] = useState(false);
 
     return (
@@ -29,7 +32,7 @@ function Thumb({ youtubeId, className = '' }: { youtubeId: string; className?: s
             {!failed && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
-                    src={youtubeThumb(youtubeId, 'hqdefault')}
+                    src={src}
                     alt=""
                     loading="lazy"
                     onError={() => setFailed(true)}
@@ -56,8 +59,8 @@ export function PodcastSection({ podcasts, channelUrl }: { podcasts: Podcast[]; 
     }
 
     return (
-        <section aria-labelledby="podcast-title" className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
-            <SectionHeading title={'The podcast'} href="/podcasts" linkText="View all" />
+        <section aria-label="The podcast" className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+            <SectionHeading title="The podcast" href="/podcasts" linkText="View all" />
 
             <div className="grid gap-6 lg:grid-cols-5">
                 {/* Featured player */}
@@ -69,7 +72,7 @@ export function PodcastSection({ podcasts, channelUrl }: { podcasts: Podcast[]; 
                         {playing ? (
                             <iframe
                                 key={active.id}
-                                src={`${youtubeEmbed(active.youtubeId)}?autoplay=1&rel=0`}
+                                src={`${youtubeEmbed(active.youtubeId ?? 'hqdefault')}?autoplay=1&rel=0`}
                                 title={active.title}
                                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                                 allowFullScreen
@@ -82,7 +85,7 @@ export function PodcastSection({ podcasts, channelUrl }: { podcasts: Podcast[]; 
                                 aria-label={`Play ${active.title}`}
                                 className="group absolute inset-0 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white"
                             >
-                                <Thumb youtubeId={active.youtubeId} className="absolute inset-0 h-full w-full" />
+                                <Thumb src={thumbSrc(active)} className="absolute inset-0 h-full w-full" />
                                 <span className="absolute inset-0 bg-linear-to-t from-[#0B1626]/70 via-transparent to-transparent" />
                                 <span className="absolute top-1/2 left-1/2 grid h-16 w-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-[#D62839] text-white shadow-lg transition-transform group-hover:scale-110">
                                     <Play className="ml-0.5 h-7 w-7 fill-current" aria-hidden="true" />
@@ -94,15 +97,26 @@ export function PodcastSection({ podcasts, channelUrl }: { podcasts: Podcast[]; 
                     <div className="mt-5">
                         <div className="flex flex-wrap items-center gap-3">
                             <Badge variant="secondary" className="cm-surface-2 cm-fg">
-                                {active.id === podcasts[0].id ? 'Latest podcast' : 'Podcast'}
+                                {active.category.name}
                             </Badge>
+                            {active.id === podcasts[0].id && (
+                                <Badge className="bg-[#D62839] text-white hover:bg-[#D62839]">Latest</Badge>
+                            )}
                             <span className="cm-muted text-sm">{fmtDate(active.createdAt)}</span>
                         </div>
+
                         <h3 className="mt-3 text-2xl leading-snug font-extrabold tracking-tight [font-family:var(--font-display)] md:text-3xl">
                             {active.title}
                         </h3>
+
+                        {active.description && (
+                            <p className="cm-fg-2 mt-2 line-clamp-4 max-w-2xl leading-relaxed whitespace-pre-line">
+                                {active.description}
+                            </p>
+                        )}
+
                         <a
-                            href={youtubeWatch(active.youtubeId)}
+                            href={youtubeWatch(active.youtubeId ?? 'hqdefault')}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="cm-fg-2 cm-hover-brand mt-3 inline-flex items-center gap-1 text-sm font-medium"
@@ -134,7 +148,7 @@ export function PodcastSection({ podcasts, channelUrl }: { podcasts: Podcast[]; 
                                         }`}
                                     >
                                         <div className="relative w-28 shrink-0">
-                                            <Thumb youtubeId={p.youtubeId} className="aspect-video w-full rounded-lg" />
+                                            <Thumb src={thumbSrc(p)} className="aspect-video w-full rounded-lg" />
                                             <span
                                                 className={`absolute inset-0 grid place-items-center rounded-lg bg-black/35 transition-opacity ${
                                                     isActive ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
@@ -151,7 +165,9 @@ export function PodcastSection({ podcasts, channelUrl }: { podcasts: Podcast[]; 
                                                 {isActive ? (
                                                     <span className="cm-brand-text font-semibold">Now showing</span>
                                                 ) : (
-                                                    fmtDate(p.createdAt)
+                                                    <>
+                                                        {p.category.name} · {fmtDate(p.createdAt)}
+                                                    </>
                                                 )}
                                             </span>
                                         </span>
