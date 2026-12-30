@@ -425,8 +425,8 @@ model Podcast {
   youtubeId   String? @map("youtube_id") @db.VarChar(11)
 
   // Restrict: a category that still has podcasts can't be deleted
-  categoryId Int             @map("category_id")
-  category   PodcastCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  categoryId Int?             @map("category_id")
+  category   PodcastCategory? @relation(fields: [categoryId], references: [id], onDelete: Restrict)
 
   // SetNull: deleting the media file must not delete the podcast
   thumbnailId Int?   @map("thumbnail_id")

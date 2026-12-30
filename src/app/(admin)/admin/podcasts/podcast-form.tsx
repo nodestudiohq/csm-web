@@ -21,7 +21,7 @@ export type Podcast = {
     slug: string;
     description: string | null;
     youtubeId: string | null;
-    categoryId: number;
+    categoryId: number | null;
     thumbnail: Media | null;
     isPublic: boolean;
     createdAt: string; // YYYY-MM-DD
@@ -114,13 +114,10 @@ export function PodcastForm({
                     <select
                         id="categoryId"
                         name="categoryId"
-                        required
                         defaultValue={podcast?.categoryId ?? ''}
                         className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
                     >
-                        <option value="" disabled>
-                            Choose a category
-                        </option>
+                        <option value="">No category</option>
                         {categories.map((c) => (
                             <option key={c.id} value={c.id}>
                                 {c.name}

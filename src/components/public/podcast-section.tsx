@@ -96,9 +96,11 @@ export function PodcastSection({ podcasts, channelUrl }: { podcasts: Podcast[]; 
 
                     <div className="mt-5">
                         <div className="flex flex-wrap items-center gap-3">
-                            <Badge variant="secondary" className="cm-surface-2 cm-fg">
-                                {active.category.name}
-                            </Badge>
+                            {active.category && (
+                                <Badge variant="secondary" className="cm-surface-2 cm-fg">
+                                    {active.category.name}
+                                </Badge>
+                            )}
                             {active.id === podcasts[0].id && (
                                 <Badge className="bg-[#D62839] text-white hover:bg-[#D62839]">Latest</Badge>
                             )}
@@ -166,7 +168,7 @@ export function PodcastSection({ podcasts, channelUrl }: { podcasts: Podcast[]; 
                                                     <span className="cm-brand-text font-semibold">Now showing</span>
                                                 ) : (
                                                     <>
-                                                        {p.category.name} · {fmtDate(p.createdAt)}
+                                                        {p.category && p.category.name} · {fmtDate(p.createdAt)}
                                                     </>
                                                 )}
                                             </span>

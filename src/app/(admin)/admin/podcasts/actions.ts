@@ -31,7 +31,7 @@ const schema = z.object({
     title: z.string().min(1, 'Title is required').max(200),
     slug: z.string().max(200).optional(),
     description: z.string().max(2000, 'Description is too long (2000 characters max)').optional(),
-    categoryId: z.coerce.number({ error: 'Choose a category' }).int('Choose a category').positive('Choose a category'),
+    categoryId: z.coerce.number().int().positive().optional(), // empty = no category
     youtubeUrl: z
         .string()
         .optional()
@@ -62,7 +62,7 @@ function toData(d: z.infer<typeof schema>) {
         title: d.title,
         slug: slugify(d.slug || d.title),
         description: d.description ?? null,
-        categoryId: d.categoryId,
+        categoryId: d.categoryId ?? null,
         youtubeId: d.youtubeUrl ? parseYoutubeId(d.youtubeUrl) : null, // empty field = no video
         thumbnailId: d.thumbnailId ?? null,
         isPublic: d.isPublic,

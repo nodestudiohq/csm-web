@@ -100,6 +100,7 @@ async function PodcastList({ searchParams }: Props) {
                         <TableRow className="hover:bg-transparent">
                             <TableHead className="w-44 pl-4">Video</TableHead>
                             <TableHead>Title</TableHead>
+                            <TableHead className="w-32">Category</TableHead>
                             <TableHead className="w-32">Created</TableHead>
                             <TableHead className="w-32">Modified</TableHead>
                             <TableHead className="w-32">Visibility</TableHead>
@@ -176,7 +177,6 @@ async function PodcastList({ searchParams }: Props) {
                                         <div className="max-w-md space-y-1.5">
                                             <div className="line-clamp-2 leading-snug font-medium">{p.title}</div>
                                             <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-                                                <Badge variant="secondary">{p.category.name}</Badge>
                                                 <code className="rounded bg-muted px-1.5 py-0.5 font-mono">
                                                     /{p.slug}
                                                 </code>
@@ -197,6 +197,9 @@ async function PodcastList({ searchParams }: Props) {
                                         </div>
                                     </TableCell>
 
+                                    <TableCell className="py-3 text-sm text-muted-foreground tabular-nums">
+                                        {p.category && <Badge variant="secondary">{p.category.name}</Badge>}
+                                    </TableCell>
                                     <TableCell className="py-3 text-sm text-muted-foreground tabular-nums">
                                         {fmtDate(p.createdAt)}
                                     </TableCell>

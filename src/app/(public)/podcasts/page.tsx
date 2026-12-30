@@ -135,6 +135,12 @@ async function Content({ searchParams }: Props) {
                     </div>
                 )}
             </section>
+            <p className="cm-fg-2 pb-10 text-center text-sm">
+                Looking for older episodes?{' '}
+                <Link href="/podcasts/archive" className="cm-brand-text font-semibold hover:underline">
+                    Browse the podcast archive
+                </Link>
+            </p>
 
             <NewsletterBand />
         </>
@@ -184,9 +190,11 @@ function EpisodeCard({ p }: { p: Podcast }) {
 
             <div className="flex flex-1 flex-col gap-2 p-4">
                 <div className="flex flex-wrap items-center gap-2">
-                    <Badge variant="secondary" className="cm-surface-2 cm-fg">
-                        {p.category.name}
-                    </Badge>
+                    {p.category && (
+                        <Badge variant="secondary" className="cm-surface-2 cm-fg">
+                            {p.category.name}
+                        </Badge>
+                    )}
                     <time dateTime={p.createdAt} className="cm-muted text-xs">
                         {fmtDate(p.createdAt)}
                     </time>
