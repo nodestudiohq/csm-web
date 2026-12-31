@@ -564,6 +564,7 @@ export function PostForm({
                                 <PopoverContent className="w-auto p-0" align="start">
                                     <Calendar
                                         mode="single"
+                                        captionLayout="dropdown"
                                         selected={v.createdAt}
                                         defaultMonth={v.createdAt}
                                         onSelect={(date) => {
