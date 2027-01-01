@@ -28,7 +28,7 @@ export default function ThreatStrip() {
                     <span>
                         Languages:{' '}
                         <strong className="notranslate font-semibold text-white" translate="no">
-                            {LANGS.find((l) => l.lang === current)?.label}
+                            {current == 'ja' ? '日本語' : 'English'}
                         </strong>
                     </span>
                 </p>
@@ -40,8 +40,9 @@ export default function ThreatStrip() {
                             href={`${l.origin}${path}`}
                             hrefLang={l.lang}
                             lang={l.lang}
+                            translate="no"
                             aria-current={l.lang === current ? 'true' : undefined}
-                            className={`rounded px-2 py-0.5 transition-colors hover:text-white focus-visible:outline focus-visible:outline-white ${
+                            className={`notranslate rounded px-2 py-0.5 transition-colors hover:text-white focus-visible:outline focus-visible:outline-white ${
                                 l.lang === current ? 'bg-white/10 font-semibold text-white' : ''
                             }`}
                         >
