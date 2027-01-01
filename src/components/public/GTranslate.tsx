@@ -2,29 +2,27 @@
 
 import { useEffect } from 'react';
 
-export default function GTranslate() {
+export default function JaTranslate() {
     useEffect(() => {
-        if (document.getElementById('gtranslate-script')) return;
+        if (!location.hostname.startsWith('ja.')) return;
 
-        const wrapper = document.createElement('div');
-        wrapper.className = 'gtranslate_wrapper';
-        document.body.appendChild(wrapper);
+        // wait briefly so the rest of the page can hydrate
+        const timer = setTimeout(() => {
+            if (document.getElementById('gt-client')) return;
+            document.cookie = 'googtrans=/en/ja; path=/';
+            (window as any).gtranslateSettings = {
+                default_language: 'en',
+                languages: ['en', 'ja'],
+                wrapper_selector: '.gtranslate_wrapper',
+            };
+            const s = document.createElement('script');
+            s.id = 'gt-client';
+            s.src = 'https://cdn.gtranslate.net/widgets/latest/float.js';
+            document.body.appendChild(s);
+        }, 500);
 
-        (window as any).gtranslateSettings = {
-            default_language: 'en',
-            native_language_names: true,
-            detect_browser_language: true,
-            url_structure: 'sub_domain',
-            languages: ['en', 'ja'],
-            wrapper_selector: '.gtranslate_wrapper',
-        };
-
-        const script = document.createElement('script');
-        script.id = 'gtranslate-script';
-        script.src = 'https://cdn.gtranslate.net/widgets/latest/float.js';
-        script.async = true;
-        document.body.appendChild(script);
+        return () => clearTimeout(timer);
     }, []);
 
-    return null;
+    return <div className="gtranslate_wrapper" style={{ display: 'none' }} />;
 }
