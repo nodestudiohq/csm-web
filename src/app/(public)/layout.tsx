@@ -155,14 +155,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         // </div>
 
         <div>
-            <div id="gt-content" className="notranslate" translate="no">
-                <ThreatStrip />
-                <SiteHeader />
-                <div id="main">{children}</div>
-                <SiteFooter />
-                <CookieConsent />
-                <SubscribePopup />
-            </div>
+            <ThreatStrip />
+            <SiteHeader />
+            <div id="main">{children}</div>
+            <SiteFooter />
+            <CookieConsent />
+            <SubscribePopup />
             <JaTranslate />
         </div>
     );
