@@ -22,7 +22,7 @@ export default function JaTranslate() {
             const root = document.getElementById('gt-content');
             root?.classList.remove('notranslate');
             root?.removeAttribute('translate');
-        }, 3000);
+        }, 10000);
 
         return () => clearTimeout(timer);
     }, []);
