@@ -5,7 +5,23 @@ const nextConfig: NextConfig = {
     output: 'standalone',
     cacheComponents: true,
     partialPrefetching: false,
-    // assetPrefix: process.env.NODE_ENV === 'production' ? 'https://cybersecurity-magazine.com' : undefined,
+    assetPrefix: process.env.NODE_ENV === 'production' ? 'https://cybersecurity-magazine.com' : undefined,
+
+    i18n: {
+        locales: ['en', 'ja'],
+        defaultLocale: 'en',
+        localeDetection: false,
+        domains: [
+            {
+                domain: 'cybersecurity-magazine.com',
+                defaultLocale: 'en',
+            },
+            {
+                domain: 'ja.cybersecurity-magazine.com',
+                defaultLocale: 'ja',
+            },
+        ],
+    },
 
     async headers() {
         return [
