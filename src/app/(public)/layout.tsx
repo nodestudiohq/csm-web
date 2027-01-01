@@ -12,7 +12,6 @@ import { MainNav, MobileNavData } from './main-nav';
 import { CookieConsent, CookieSettingsButton } from '@/components/public/cookie-consent';
 import { SubscribePopup } from '@/components/public/subscribe-popup';
 import ThreatStrip from '@/components/public/ThreatStrip';
-import JaTranslate from '@/components/public/GTranslate';
 
 export const metadata: Metadata = {
     metadataBase: new URL(env.APP_URL),
@@ -145,15 +144,6 @@ function SiteFooter() {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
     return (
         // suppressHydrationWarning is required by next-themes (it sets the class before hydration)
-        // <div>
-        //     <ThreatStrip />
-        //     <SiteHeader />
-        //     <div id="main">{children}</div>
-        //     <SiteFooter />
-        //     <CookieConsent />
-        //     <SubscribePopup />
-        // </div>
-
         <div>
             <ThreatStrip />
             <SiteHeader />
@@ -161,7 +151,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <SiteFooter />
             <CookieConsent />
             <SubscribePopup />
-            <JaTranslate />
         </div>
     );
 }
