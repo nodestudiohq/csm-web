@@ -5,7 +5,6 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import './globals.css';
 import { Toaster } from 'sonner';
 import TranslateGuard from '@/components/public/TranslateGuard';
-import Script from 'next/script';
 
 const display = Bricolage_Grotesque({ subsets: ['latin'], variable: '--font-display', weight: ['500', '600', '800'] });
 const body = IBM_Plex_Sans({ subsets: ['latin'], variable: '--font-body', weight: ['400', '500', '600'] });
@@ -20,20 +19,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                     <Toaster />
                     <TooltipProvider>{children}</TooltipProvider>
                 </ThemeProvider>
-                {/* GTranslate wrapper element */}
-                <div className="gtranslate_wrapper" />
-
-                {/* Load GTranslate safely after Next.js finishes hydrating */}
-                <Script id="gtranslate-settings" strategy="afterInteractive">
-                    {`
-            window.gtranslateSettings = {
-              default_language: "en",
-              languages: ["en","ja"],
-              wrapper_selector: ".gtranslate_wrapper"
-            };
-          `}
-                </Script>
-                <Script src="https://gtranslate.net" strategy="afterInteractive" />
             </body>
         </html>
     );

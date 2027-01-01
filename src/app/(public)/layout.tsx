@@ -153,7 +153,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <CookieConsent />
             <SubscribePopup />
 
-            <GTranslate />
+            {/* <GTranslate /> */}
             <script
                 dangerouslySetInnerHTML={{
                     __html: `
