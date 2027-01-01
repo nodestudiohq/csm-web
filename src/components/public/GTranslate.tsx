@@ -19,7 +19,7 @@ export default function JaTranslate() {
             s.id = 'gt-client';
             s.src = 'https://cdn.gtranslate.net/widgets/latest/float.js';
             document.body.appendChild(s);
-        }, 500);
+        }, 3000);
 
         return () => clearTimeout(timer);
     }, []);
