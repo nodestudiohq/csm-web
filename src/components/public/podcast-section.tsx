@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { youtubeEmbed, youtubeThumb, youtubeWatch } from '@/lib/youtube';
 import type { Podcast } from '@/types/podcast.type';
 import { SectionHeading } from './section-heading';
+import { EmbedGate } from './embed-gate';
 
 const GRID = {
     backgroundImage:
@@ -70,14 +71,20 @@ export function PodcastSection({ podcasts, channelUrl }: { podcasts: Podcast[]; 
                         className="relative aspect-video scroll-mt-24 overflow-hidden rounded-2xl bg-[#0B1626] shadow-lg"
                     >
                         {playing ? (
-                            <iframe
-                                key={active.id}
-                                src={`${youtubeEmbed(active.youtubeId ?? 'hqdefault')}?autoplay=1&rel=0`}
-                                title={active.title}
-                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                                allowFullScreen
-                                className="absolute inset-0 h-full w-full"
-                            />
+                            <EmbedGate
+                                provider="YouTube"
+                                watchHref={youtubeWatch(active.youtubeId ?? 'hqdefault')}
+                                className="absolute inset-0"
+                            >
+                                <iframe
+                                    key={active.id}
+                                    src={`${youtubeEmbed(active.youtubeId ?? 'hqdefault')}?autoplay=1&rel=0`}
+                                    title={active.title}
+                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                    allowFullScreen
+                                    className="absolute inset-0 h-full w-full"
+                                />
+                            </EmbedGate>
                         ) : (
                             <button
                                 type="button"

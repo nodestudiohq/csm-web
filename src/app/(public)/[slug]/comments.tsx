@@ -8,6 +8,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { fmtDate, initials } from '@/lib/ui';
 import { loadMoreComments, submitComment } from '@/app/(public)/comments/actions';
 import type { CommentFormState, PublicComment, PublicReply } from '@/types/comment.type';
+import { openConsentSettings, useConsent } from '@/lib/consent';
 
 /* ---------- remembered commenter (browser only) ---------- */
 
@@ -65,6 +66,12 @@ function FormInner({ postId, parentId, onPosted, onClose, onAnother }: FormProps
     const [editing, setEditing] = useState(false);
     const [remember, setRemember] = useState(true);
     const fe = state.fieldErrors ?? {};
+
+    const { consent } = useConsent();
+    const canRemember = Boolean(consent?.preferences);
+
+    // replace the old `useEffect(() => setProfile(loadProfile()), [])`
+    useEffect(() => setProfile(canRemember ? loadProfile() : null), [canRemember]);
 
     useEffect(() => setProfile(loadProfile()), []);
 
@@ -226,13 +233,28 @@ function FormInner({ postId, parentId, onPosted, onClose, onAnother }: FormProps
             />
 
             <div className="flex flex-wrap items-center justify-between gap-3">
-                {showFields ? (
+                {/* {showFields ? (
                     <label className="cm-muted flex items-center gap-2 text-xs">
                         <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
                         Remember my details in this browser
                     </label>
                 ) : (
                     <span className="cm-muted text-xs">Comments are reviewed before they appear.</span>
+                )} */}
+
+                {canRemember ? (
+                    <label className="cm-muted flex items-center gap-2 text-xs">
+                        <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
+                        Remember my details in this browser
+                    </label>
+                ) : (
+                    <button
+                        type="button"
+                        onClick={openConsentSettings}
+                        className="cm-muted text-xs underline hover:text-foreground"
+                    >
+                        Allow preference cookies to remember my details
+                    </button>
                 )}
 
                 <div className="flex gap-2">

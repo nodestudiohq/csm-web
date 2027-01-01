@@ -9,6 +9,8 @@ import '../theme.css'; // must come after globals.css
 import { env } from '@/env';
 import { Suspense } from 'react';
 import { MainNav, MobileNavData } from './main-nav';
+import { CookieConsent, CookieSettingsButton } from '@/components/public/cookie-consent';
+import { SubscribePopup } from '@/components/public/subscribe-popup';
 
 export const metadata: Metadata = {
     metadataBase: new URL(env.APP_URL),
@@ -34,8 +36,8 @@ export const viewport: Viewport = {
 };
 
 const LANGS = [
-    { label: 'EN', name: 'English', href: 'https://cybersecurity-magazine.com', lang: 'en' },
-    { label: 'JA', name: '日本語', href: 'https://ja.cybersecurity-magazine.com/', lang: 'ja' },
+    { label: 'English', name: 'English', href: 'https://cybersecurity-magazine.com', lang: 'en' },
+    { label: 'Japanese', name: '日本語', href: 'https://ja.cybersecurity-magazine.com/', lang: 'ja' },
 ];
 
 // The strip and the footer stay dark in both themes, like a masthead.
@@ -170,6 +172,7 @@ function SiteFooter() {
                     <Link href="/imprint" className="hover:text-white">
                         Imprint
                     </Link>
+                    <CookieSettingsButton className="hover:text-white">Cookie settings</CookieSettingsButton>
                 </div>
             </div>
         </footer>
@@ -184,6 +187,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <SiteHeader />
             <div id="main">{children}</div>
             <SiteFooter />
+            <CookieConsent />
+            <SubscribePopup />
         </div>
     );
 }

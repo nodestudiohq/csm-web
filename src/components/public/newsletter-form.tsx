@@ -1,16 +1,22 @@
 'use client';
 
-import { useActionState, useId } from 'react';
+import { useActionState, useEffect, useId } from 'react';
 import { ArrowRight, Check, Loader2, Mail, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { subscribe, type SubscribeState } from '@/app/(public)/subscribe/actions';
+import { snoozeSubscribePopup } from '@/lib/subscribe-popup';
 
 const inputBase =
     'border-white/20 bg-white/10 text-white placeholder:text-white/50 focus-visible:border-white/40 focus-visible:ring-white/30 dark:bg-white/10';
 
 export function NewsletterForm({ compact = false }: { compact?: boolean }) {
     const [state, formAction, pending] = useActionState<SubscribeState, FormData>(subscribe, {});
+
+    useEffect(() => {
+        if (state.ok) snoozeSubscribePopup(365);
+    }, [state.ok]);
+
     const uid = useId(); // unique ids, so the band and the sidebar widget can be on the same page
     const emailId = `${uid}-email`;
     const errorId = `${uid}-error`;

@@ -4,6 +4,7 @@ import { ArrowLeft, ExternalLink } from 'lucide-react';
 import { PageHeader } from '@/components/page-header';
 import { NewsletterBand } from '@/components/public/newsletter-band';
 import { ARCHIVE, type ArchiveEpisode, type ArchiveShow } from './episodes';
+import { EmbedGate } from '@/components/public/embed-gate';
 
 const DESCRIPTION =
     'Past episodes of the Cybersecurity Magazine podcast and the Crucial Tech podcast: interviews and discussions on security, standards, AI and more.';
@@ -115,14 +116,16 @@ function Episode({ show, e }: { show: ArchiveShow; e: ArchiveEpisode }) {
             )}
 
             {e.embed && (
-                <iframe
-                    src={`https://anchor.fm/${show.anchor}/embed/episodes/${e.embed}`}
-                    title={`Audio player: ${e.title}`}
-                    loading="lazy"
-                    width="100%"
-                    height="102"
-                    className="mt-5 block w-full rounded-lg border-0"
-                />
+                <EmbedGate provider="Anchor" className="mt-5 min-h-25.5 rounded-lg py-4">
+                    <iframe
+                        src={`https://anchor.fm/${show.anchor}/embed/episodes/${e.embed}`}
+                        title={`Audio player: ${e.title}`}
+                        loading="lazy"
+                        width="100%"
+                        height="102"
+                        className="mt-5 block w-full rounded-lg border-0"
+                    />
+                </EmbedGate>
             )}
         </article>
     );
