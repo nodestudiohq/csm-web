@@ -36,6 +36,7 @@ export default function ThreatStrip() {
                     {LANGS.map((l) => (
                         <a
                             key={l.lang}
+                            data-lang={l.lang}
                             href={`${l.origin}${path}`}
                             hrefLang={l.lang}
                             lang={l.lang}

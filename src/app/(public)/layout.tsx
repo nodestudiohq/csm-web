@@ -154,6 +154,21 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <SubscribePopup />
 
             <GTranslate />
+            <script
+                dangerouslySetInnerHTML={{
+                    __html: `
+            document.addEventListener('click', function (e) {
+                var a = e.target.closest && e.target.closest('a[data-lang]');
+                if (!a) return;
+                e.preventDefault();
+                e.stopPropagation();
+                var host = 'cybersecurity-' + 'magazine.com';
+                var sub = a.getAttribute('data-lang') === 'en' ? '' : 'ja.';
+                window.location.href = 'https://' + sub + host + window.location.pathname + window.location.search;
+            }, true);
+        `,
+                }}
+            />
         </div>
     );
 }
