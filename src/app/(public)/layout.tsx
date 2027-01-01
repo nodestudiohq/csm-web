@@ -11,6 +11,7 @@ import { Suspense } from 'react';
 import { MainNav, MobileNavData } from './main-nav';
 import { CookieConsent, CookieSettingsButton } from '@/components/public/cookie-consent';
 import { SubscribePopup } from '@/components/public/subscribe-popup';
+import Script from 'next/script';
 
 export const metadata: Metadata = {
     metadataBase: new URL(env.APP_URL),
@@ -189,6 +190,22 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <SiteFooter />
             <CookieConsent />
             <SubscribePopup />
+
+            <div className="gtranslate_wrapper"></div>
+            <Script id="gtranslate-settings" strategy="beforeInteractive">
+                {`
+                    window.gtranslateSettings = {
+                        default_language: "en",
+                        native_language_names: true,
+                        detect_browser_language: true,
+                        url_structure: "sub_domain",
+                        languages: ["en", "ja"],
+                        wrapper_selector: ".gtranslate_wrapper"
+                    };
+                `}
+            </Script>
+
+            <Script src="https://cdn.gtranslate.net/widgets/latest/float.js" strategy="afterInteractive" />
         </div>
     );
 }
