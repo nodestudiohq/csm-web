@@ -5,6 +5,14 @@ const nextConfig: NextConfig = {
     output: 'standalone',
     cacheComponents: true,
     partialPrefetching: true,
+    async headers() {
+        return [
+            {
+                source: '/_next/static/:path*',
+                headers: [{ key: 'Access-Control-Allow-Origin', value: 'https://ja.cybersecurity-magazine.com' }],
+            },
+        ];
+    },
     turbopack: {
         rules: {
             '*.css': {
