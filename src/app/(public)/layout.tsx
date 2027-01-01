@@ -1,7 +1,7 @@
 // app/layout.tsx
 import type { Metadata, Viewport } from 'next';
 import Link from 'next/link';
-import { Search, Shield } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { ThemeToggle } from '@/components/theme-toggle';
@@ -11,7 +11,6 @@ import { Suspense } from 'react';
 import { MainNav, MobileNavData } from './main-nav';
 import { CookieConsent, CookieSettingsButton } from '@/components/public/cookie-consent';
 import { SubscribePopup } from '@/components/public/subscribe-popup';
-import GTranslate from '@/components/public/GTranslate';
 import ThreatStrip from '@/components/public/ThreatStrip';
 
 export const metadata: Metadata = {
@@ -152,8 +151,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <SiteFooter />
             <CookieConsent />
             <SubscribePopup />
-
-            <GTranslate />
         </div>
     );
 }
