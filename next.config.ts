@@ -5,6 +5,8 @@ const nextConfig: NextConfig = {
     output: 'standalone',
     cacheComponents: true,
     partialPrefetching: false,
+    assetPrefix: process.env.NODE_ENV === 'production' ? 'https://cybersecurity-magazine.com' : undefined,
+
     async headers() {
         return [
             {
