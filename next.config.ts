@@ -4,7 +4,7 @@ const nextConfig: NextConfig = {
     /* config options here */
     output: 'standalone',
     cacheComponents: true,
-    partialPrefetching: true,
+    partialPrefetching: false,
     async headers() {
         return [
             {
