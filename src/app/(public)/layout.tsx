@@ -12,6 +12,7 @@ import { MainNav, MobileNavData } from './main-nav';
 import { CookieConsent, CookieSettingsButton } from '@/components/public/cookie-consent';
 import { SubscribePopup } from '@/components/public/subscribe-popup';
 import GTranslate from '@/components/public/GTranslate';
+import ThreatStrip from '@/components/public/ThreatStrip';
 
 export const metadata: Metadata = {
     metadataBase: new URL(env.APP_URL),
@@ -35,45 +36,6 @@ export const viewport: Viewport = {
         { media: '(prefers-color-scheme: dark)', color: '#0A1220' },
     ],
 };
-
-const LANGS = [
-    { label: 'English', name: 'English', href: 'https://cybersecurity-magazine.com', lang: 'en' },
-    { label: 'Japanese', name: '日本語', href: 'https://ja.cybersecurity-magazine.com/', lang: 'ja' },
-];
-
-// The strip and the footer stay dark in both themes, like a masthead.
-function ThreatStrip() {
-    return (
-        <div className="bg-[#0B1626] text-[13px] text-[#B7C4D6]">
-            <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2 sm:px-6">
-                <p className="flex items-center gap-2">
-                    <span className="relative flex h-2 w-2">
-                        <span className="absolute inline-flex h-full w-full rounded-full bg-[#E9A800] opacity-70 motion-safe:animate-ping" />
-                        <span className="relative inline-flex h-2 w-2 rounded-full bg-[#E9A800]" />
-                    </span>
-                    <span>
-                        Languages: <strong className="font-semibold text-white"></strong>
-                    </span>
-                </p>
-                <nav aria-label="Language" className="flex items-center gap-1">
-                    {LANGS.map((l) => (
-                        <a
-                            key={l.lang}
-                            href={l.href}
-                            hrefLang={l.lang}
-                            title={l.name}
-                            className={`rounded px-2 py-0.5 transition-colors hover:text-white focus-visible:outline focus-visible:outline-white ${
-                                l.lang === 'en' ? 'bg-white/10 font-semibold text-white' : ''
-                            }`}
-                        >
-                            {l.label}
-                        </a>
-                    ))}
-                </nav>
-            </div>
-        </div>
-    );
-}
 
 function SiteHeader() {
     return (
@@ -144,13 +106,13 @@ function SiteFooter() {
                 <div>
                     <p className="font-semibold text-white">Read in</p>
                     <ul className="mt-3 space-y-2">
-                        {LANGS.map((l) => (
+                        {/* {LANGS.map((l) => (
                             <li key={l.lang}>
                                 <a href={l.href} hrefLang={l.lang} className="hover:text-white">
                                     {l.name}
                                 </a>
                             </li>
-                        ))}
+                        ))} */}
                     </ul>
                 </div>
             </div>
@@ -184,7 +146,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     return (
         // suppressHydrationWarning is required by next-themes (it sets the class before hydration)
         <div>
-            {/* <ThreatStrip /> */}
+            <ThreatStrip />
             <SiteHeader />
             <div id="main">{children}</div>
             <SiteFooter />
