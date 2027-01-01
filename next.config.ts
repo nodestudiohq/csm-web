@@ -36,6 +36,11 @@ const nextConfig: NextConfig = {
         ],
     },
     serverExternalPackages: ['geoip-lite'],
+    experimental: {
+        serverActions: {
+            allowedOrigins: ['ja.cybersecurity-magazine.com'],
+        },
+    },
 };
 
 export default nextConfig;
