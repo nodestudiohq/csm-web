@@ -1,11 +1,12 @@
-// lib/translate-guard.ts
+'use client';
+
 if (typeof window !== 'undefined' && typeof Node === 'function' && Node.prototype) {
     const originalRemoveChild = Node.prototype.removeChild;
     Node.prototype.removeChild = function <T extends Node>(child: T): T {
         if (child.parentNode !== this) {
             return child;
         }
-        return originalRemoveChild.apply(this, arguments as any) as T;
+        return originalRemoveChild.apply(this, arguments as unknown as [Node]) as T;
     };
 
     const originalInsertBefore = Node.prototype.insertBefore;
@@ -13,6 +14,10 @@ if (typeof window !== 'undefined' && typeof Node === 'function' && Node.prototyp
         if (referenceNode && referenceNode.parentNode !== this) {
             return newNode;
         }
-        return originalInsertBefore.apply(this, arguments as any) as T;
+        return originalInsertBefore.apply(this, arguments as unknown as [Node, Node | null]) as T;
     };
+}
+
+export default function TranslateGuard() {
+    return null;
 }

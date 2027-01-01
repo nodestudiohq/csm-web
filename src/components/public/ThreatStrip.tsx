@@ -25,7 +25,7 @@ export default function ThreatStrip() {
                         <span className="absolute inline-flex h-full w-full rounded-full bg-[#E9A800] opacity-70 motion-safe:animate-ping" />
                         <span className="relative inline-flex h-2 w-2 rounded-full bg-[#E9A800]" />
                     </span>
-                    <span>
+                    <span translate="no">
                         Languages:{' '}
                         <strong className="notranslate font-semibold text-white" translate="no">
                             {current == 'ja' ? '日本語' : 'English'}
