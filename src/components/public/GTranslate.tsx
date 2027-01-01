@@ -19,6 +19,9 @@ export default function JaTranslate() {
             s.id = 'gt-client';
             s.src = 'https://cdn.gtranslate.net/widgets/latest/float.js';
             document.body.appendChild(s);
+            const root = document.getElementById('gt-content');
+            root?.classList.remove('notranslate');
+            root?.removeAttribute('translate');
         }, 3000);
 
         return () => clearTimeout(timer);
