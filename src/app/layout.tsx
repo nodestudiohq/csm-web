@@ -11,7 +11,7 @@ const mono = IBM_Plex_Mono({ subsets: ['latin'], variable: '--font-mono', weight
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
     return (
-        <html lang="en" suppressHydrationWarning className={`${display.variable} ${body.variable} ${mono.variable}`}>
+        <html suppressHydrationWarning className={`${display.variable} ${body.variable} ${mono.variable}`}>
             <body className="cm-bg cm-fg antialiased [font-family:var(--font-body)]">
                 <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
                     <Toaster />
